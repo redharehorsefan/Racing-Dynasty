@@ -31783,7 +31783,7 @@ function k6({ onStart: e }) {
     className: "title",
     children: [
       d("h1", { children: "\uD83C\uDFC7 Racing Dynasty" }),
-      p("p", { className: "muted", children: ["v0.8 · build ", "31Dec-nk1"] }),
+      p("p", { className: "muted", children: ["v0.8 · build ", "31Dec-nk2"] }),
       Array.from({ length: B0 }, (c, u) => u + 1).map((c) => {
         let u = _l(c);
         return p(
@@ -32473,7 +32473,19 @@ function R6({ st: e, h: a, close: n, commit: t, openRace: r, pickRace: o }) {
     close: n,
     title: a.name,
     children: [
-      p("div", { className: "muted", children: [te(a, e.year), "yo ", Ct(a, e.year), " · ", a.sire, " × ", a.dam, " (", a.damsire, ")"] }),
+      p("div", { className: "muted", children: [te(a, e.year), "yo ", Ct(a, e.year), a.dead ? d("span", { className: "gb", style: { marginLeft: 6 }, children: "Died" }) : a.retired ? d("span", { className: "gb", style: { marginLeft: 6 }, children: "Retired" }) : null] }),
+      (() => {
+        let A = Bn(e, a),
+          T = [...a.record].reverse().find((D) => D.pos === 1 && D.grade === "G1") || [...a.record].reverse().find((D) => D.pos === 1 && /^G[23]$/.test(D.grade));
+        return p("table", { className: "nkp", children: d("tbody", { children: [
+          p("tr", { className: "s", children: [d("th", { children: "Sire" }), d("td", { children: d("b", { children: a.sire }) })] }),
+          p("tr", { className: "d", children: [d("th", { children: "Dam" }), p("td", { children: [d("b", { children: a.dam }), a.damsire && a.damsire !== "Unknown" ? p("small", { children: ["Damsire: ", d("b", { children: a.damsire })] }) : null] })] }),
+          m && p("tr", { children: [d("th", { children: "Trainer" }), d("td", { children: m.name })] }),
+          A && p("tr", { children: [d("th", { children: "Breeder" }), d("td", { children: A.name })] }),
+          p("tr", { children: [d("th", { children: "Earnings" }), d("td", { children: L(a.earnings || 0) })] }),
+          T && p("tr", { children: [d("th", { children: "Major win" }), p("td", { children: [d("b", { children: `'${nkDate(T.date).slice(0, 2)} ${nkRace(T.race)}` }), ` (${T.grade})`] })] }),
+        ] }) });
+      })(),
       (() => {
         let A = a.record, T = (D) => A.filter((I) => I.pos === D).length, D = A.filter((I) => I.pos === 1 && /^G[123]$/.test(I.grade));
         return p(ee, { children: [
@@ -34879,7 +34891,7 @@ function Q6({ st: e, h: a, close: n }) {
       d(q6, { st: e, name: o.name, male: o.male, pick: i }),
       p("div", {
         className: "small muted",
-        children: [d("span", { style: { color: "var(--bad)", fontWeight: 700 }, children: "RED CAPITALS" }), " = Grade 1 winners and leading sires · CAPITALS = black type · gold = appears more than once · tap any name to open it."],
+        children: [d("span", { style: { color: "var(--link)", fontWeight: 700 }, children: "BLUE CAPITALS" }), " = black-type winners and leading sires · gold = appears more than once · tap any name to open it."],
       }),
       d("h3", { children: "Inbreeding" }),
       d("div", {
