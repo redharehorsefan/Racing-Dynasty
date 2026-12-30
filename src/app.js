@@ -18752,8 +18752,65 @@ function Hi(e, a) {
   return Lu(n, a);
 }
 var pl = (e, a) => Hi(e, a);
+// Every course has its own character. Tags: H stiff uphill finish, T tight turns and a short straight, L long straight,
+// U undulating natural ground, S flat and fast (speed holds), D deep tiring going, G wide galloping track, X downhill run for home.
+var nkTracks = {
+    "Santa Anita": "S", "Churchill Downs": "SL", "Belmont Park": "GD", Saratoga: "S", "Del Mar": "T", "Gulfstream Park": "TS", Keeneland: "S", Aqueduct: "D", "Laurel Park": "GL",
+    Pimlico: "T", "Fair Grounds": "L", "Oaklawn Park": "T", "Lone Star Park": "S", "Kentucky Downs": "UH", Woodbine: "GL", "Monmouth Park": "S", Parx: "D", "Tampa Bay Downs": "D", "Los Alamitos": "L",
+    Ascot: "H", Curragh: "HG", Leopardstown: "G", Newmarket: "UG", York: "GL", Goodwood: "UT", Epsom: "UX", Cheltenham: "HU", Haydock: "G", Doncaster: "GL", Sandown: "H", Newbury: "G",
+    "Kempton (AW)": "T", Kempton: "T", "Lingfield (AW)": "TU", "Dundalk (AW)": "S", Aintree: "S", Fairyhouse: "G", Punchestown: "U",
+    ParisLongchamp: "UL", Chantilly: "H", Deauville: "S", "Saint-Cloud": "G", Auteuil: "G", "Cagnes-sur-Mer": "T", Pau: "T",
+    Tokyo: "L", Nakayama: "TH", Kyoto: "X", Hanshin: "H", Chukyo: "HL", Kokura: "TS", Sapporo: "S", Niigata: "L", Oi: "D",
+    "Sha Tin": "L", "Happy Valley": "T", Flemington: "LG", Randwick: "HL", Rosehill: "T", Caulfield: "S", "Moonee Valley": "T", "Eagle Farm": "L", Morphettville: "S",
+    Kenilworth: "L", Turffontein: "H", Greyville: "T", "San Isidro": "LG", Palermo: "D", "Cidade Jardim (São Paulo)": "S", "Gávea (Rio)": "T",
+    Meydan: "LG", "King Abdulaziz": "LD", "Jebel Ali": "H", "Capannelle (Rome)": "GL", "San Siro (Milan)": "LG", "Baden-Baden": "T", Hoppegarten: "L", Cologne: "S", Munich: "S", Hamburg: "T",
+  },
+  nkTagText = {
+    H: ["a stiff uphill finish", "gritty horses who stay"],
+    T: ["tight turns and a short straight", "quick horses who race up with the pace"],
+    L: ["a long home straight", "closers with a strong finish"],
+    U: ["natural, undulating ground", "well-balanced, sensible horses"],
+    S: ["a flat, fast track", "raw speed"],
+    D: ["deep, tiring going", "stamina and grit"],
+    G: ["wide, sweeping turns", "big-striding gallopers"],
+    X: ["a downhill run to the straight", "horses who quicken sharply"],
+  },
+  nkHash = (e) => { let a = 2166136261; for (let n = 0; n < e.length; n++) ((a ^= e.charCodeAt(n)), (a = Math.imul(a, 16777619))); return a >>> 0; };
+function nkTrackOf(e) { let a = nkTracks[e.course]; return !a || e.jumps ? "" : a; }
+function nkTrackText(e) {
+  let a = nkTrackOf(e);
+  if (!a) return null;
+  let n = [...a].map((t) => nkTagText[t]);
+  return { shape: n.map((t) => t[0]).join(", "), suits: n.map((t) => t[1]).join("; ") };
+}
+// How well the course suits this horse: his make-up, whether he simply likes the place (shown only once he has run there twice), and course wins.
+function nkTrackFit(e, a, n) {
+  let t = nkTrackOf(a);
+  if (!t) return 0;
+  let r = e.h, o = (c) => { c = c ?? 3000; let u = c > 1.5 ? (c - 3000) / 1100 : (c - 0.5) * 4; return Math.max(-2.5, Math.min(2.5, u)); }, i = 0, s = r.style;
+  for (let c of t) {
+    if (c === "H") i += 0.05 * o(r.grit) + 0.03 * o(r.stamina);
+    else if (c === "T") i += 0.05 * o(r.accel) + (s === "Front-runner" ? 0.05 : s === "Closer" ? -0.05 : 0);
+    else if (c === "L") i += 0.05 * o(r.kick) + (s === "Closer" ? 0.04 : s === "Front-runner" ? -0.03 : 0);
+    else if (c === "U") i += 0.05 * o(r.temperament) + 0.02 * o(r.grit);
+    else if (c === "S") i += 0.05 * o(r.speed) + (s === "Front-runner" ? 0.03 : 0);
+    else if (c === "D") i += 0.05 * o(r.stamina) + 0.03 * o(r.grit);
+    else if (c === "G") i += 0.03 * o(r.kick) + 0.03 * o(r.stamina);
+    else if (c === "X") i += 0.04 * o(r.accel) + 0.03 * o(r.kick);
+  }
+  i = Math.max(-0.2, Math.min(0.2, i));
+  let l = (e.record || []).filter((c) => c.course === a.course);
+  if (!n || l.length >= 2) i += ((nkHash(e.id + "|" + a.course) % 1000) / 500 - 1) * 0.06;
+  i += Math.min(0.06, 0.03 * l.filter((c) => c.pos === 1).length);
+  return i;
+}
+function nkFitWord(e, a) {
+  if (!nkTrackOf(a)) return "";
+  let n = nkTrackFit(e, a, !0), t = (e.record || []).filter((r) => r.course === a.course), r = t.filter((o) => o.pos === 1).length;
+  return (n >= 0.12 ? "\uD83C\uDFDF️ Made for this track" : n >= 0.05 ? "\uD83C\uDFDF️ Track suits" : n <= -0.12 ? "\uD83C\uDFDF️ Hates this sort of track" : n <= -0.05 ? "\uD83C\uDFDF️ Track against" : "\uD83C\uDFDF️ Track is fine") + (r ? ` · ${r} win${r > 1 ? "s" : ""} here` : t.length ? ` · ${t.length} run${t.length > 1 ? "s" : ""} here` : "");
+}
 function Mo(e, a, n, t, r) {
-  let o = pl(e, a.dist) * gn(e, n, t) - (1 - gn(e, n, t)) * 1.2,
+  let o = pl(e, a.dist) * gn(e, n, t) - (1 - gn(e, n, t)) * 1.2 + nkTrackFit(e, a),
     i = Math.abs(a.dist - e.h.distOpt);
   if (((o -= Math.max(0, i - e.h.distRange * 0.5) / 500), e.h.surface !== "Both" && e.h.surface !== a.surface)) o -= 0.55;
   {
@@ -23799,6 +23856,7 @@ function Oo(e, a) {
   let n = Rl(e);
   if (!n.on || a.owner !== "player") return !1;
   if (n.keep.includes(a.id)) return !1;
+  if (n.string) return !a.role && !a.retired && !a.dead && e.year - a.born >= 2;
   let t = a.entity === "club";
   if (t && !n.club) return !1;
   if (!t && !n.mine) return !1;
@@ -24320,7 +24378,7 @@ function ZN(e, a) {
   if (qN(e).some((m) => m.kind === "mediaday" || m.kind === "rivaltalk")) return;
   let o = e.plans
     .map((m) => ({ p: m, h: e.horses[m.horseId], x: e.races.find((h) => h.id === m.raceId) }))
-    .filter((m) => m.h && m.x && m.h.owner === "player" && m.x.week - e.week >= 0 && m.x.week - e.week <= 1 && ["G1", "G2"].includes(m.x.grade) && !n.mediaDone[m.p.raceId + m.h.id])
+    .filter((m) => m.h && m.x && m.h.owner === "player" && !Oo(e, m.h) && m.x.week - e.week >= 0 && m.x.week - e.week <= 1 && ["G1", "G2"].includes(m.x.grade) && !n.mediaDone[m.p.raceId + m.h.id])
     .sort((m, h) => (h.x.grade === "G1" ? 1 : 0) - (m.x.grade === "G1" ? 1 : 0) || Ju(h.h) - Ju(m.h))[0];
   if (!o || (n.mediaLast ?? -99) > ba(e) - 3) return;
   ((n.mediaDone[o.p.raceId + o.h.id] = 1), (n.mediaLast = ba(e)));
@@ -31783,7 +31841,7 @@ function k6({ onStart: e }) {
     className: "title",
     children: [
       d("h1", { children: "\uD83C\uDFC7 Racing Dynasty" }),
-      p("p", { className: "muted", children: ["v0.8 · build ", "31Dec-nk2"] }),
+      p("p", { className: "muted", children: ["v0.8 · build ", "31Dec-nk3"] }),
       Array.from({ length: B0 }, (c, u) => u + 1).map((c) => {
         let u = _l(c);
         return p(
@@ -32244,6 +32302,7 @@ function m3({ st: e, h: a, onClick: n }) {
         className: "grow",
         children: [
           d("b", { children: a.name }),
+          nkStringOn(e) && nkInString(e, a) ? " ⭐" : "",
           " ",
           p("span", { className: "muted", children: [te(a, e.year), "yo ", Ct(a, e.year), a.auto ? " · \uD83E\uDD16" : ""] }),
           p("div", { className: "muted", children: [nkForm(a.record), " ", e.people[a.trainer]?.name] }),
@@ -32290,7 +32349,8 @@ function f3({ st: e, c: a, n, commit: t }) {
   });
 }
 function N6({ st: e, open: a, commit: n }) {
-  let [nkSo, nkSetSo] = O("age"),
+  let [nkV, nkSetV] = O("string"),
+    [nkSo, nkSetSo] = O("age"),
     nkCmp = {
       age: (b, k) => b.born - k.born,
       earn: (b, k) => (k.earnings || 0) - (b.earnings || 0),
@@ -32306,6 +32366,7 @@ function N6({ st: e, open: a, commit: n }) {
     [s, l] = O("all"),
     c = (b) => {
       let k = t.trim().toLowerCase();
+      if (!k && nkStringOn(e) && nkV === "string" && !b.retired && !b.dead && !nkInString(e, b)) return !1;
       if (k && ![b.name, b.sire, b.dam, b.damsire, e.people[b.trainer]?.name].some((G) => (G || "").toLowerCase().includes(k))) return !1;
       if (o === "mine" && b.entity === "club") return !1;
       if (o === "club" && b.entity !== "club") return !1;
@@ -32389,11 +32450,28 @@ function N6({ st: e, open: a, commit: n }) {
       .sort((b, k) => k.earnings - b.earnings),
     v = [...new Set(f.map((b) => b.base || e.circuit))],
     S = v.length > 1;
+  let nkAll = _e(e).filter((b) => te(b, e.year) >= 2).length;
   return p("div", {
     children: [
       y,
+      nkStringOn(e)
+        ? p("div", { className: "card", children: [
+            p("b", { children: ["⭐ My string · ", _e(e).filter((b) => nkInString(e, b)).length, "/", nkStringMax] }),
+            p("div", { className: "small muted", children: ["You run these yourself. The other ", Math.max(0, nkAll - _e(e).filter((b) => nkInString(e, b)).length), " race quietly under their trainers: no pop-ups, results on each horse's page. Add or drop a horse from its page."] }),
+            p("div", { className: "seg", children: [
+              d("button", { className: nkV === "string" ? "on" : "", onClick: () => nkSetV("string"), children: "My string" }),
+              d("button", { className: nkV === "all" ? "on" : "", onClick: () => nkSetV("all"), children: "Everyone" }),
+            ] }),
+            d("button", { className: "ghost small", onClick: () => ae("Run every horse yourself again? Pop-ups and news come back for all of them.", () => { (nkStringStop(e), n(e)); }, "Turn off"), children: "Turn off" }),
+          ] })
+        : nkAll > 12 &&
+          p("div", { className: "card", children: [
+            p("b", { children: ["⭐ ", nkAll, " horses is a lot to follow"] }),
+            p("div", { className: "small", children: ["Pick a string of ", nkStringMax, " to run yourself. Trainers place and run the rest on their own, with no pop-ups or speeches; you can still open any horse and step in."] }),
+            d("button", { className: "primary", style: { marginTop: 6 }, onClick: () => { (nkStringStart(e), n(e), W("Your best " + nkStringMax + " are in your string. Change it from any horse's page.")); }, children: "Pick my string" }),
+          ] }),
       u,
-      p("div", { className: "muted small", children: [f.length, " in training", t ? ` matching "${t}"` : "", S ? ` at ${v.length} locations` : ""] }),
+      p("div", { className: "muted small", children: [f.length, nkStringOn(e) && nkV === "string" && !t ? " in your string" : " in training", t ? ` matching "${t}"` : "", S ? ` at ${v.length} locations` : ""] }),
       !f.length &&
         p("div", {
           className: "card",
@@ -32521,6 +32599,13 @@ function R6({ st: e, h: a, close: n, commit: t, openRace: r, pickRace: o }) {
         ],
       }),
       e.settings.debug && d(E3, { st: e, cat: "horses", id: a.id, commit: t }),
+      f && !a.role && nkStringOn(e) &&
+        d("button", {
+          className: nkInString(e, a) ? "primary small" : "small",
+          style: { marginRight: 6 },
+          onClick: () => { let A = nkStringToggle(e, a); A ? W(A) : t(e); },
+          children: nkInString(e, a) ? "⭐ In my string" : "☆ Add to my string",
+        }),
       f &&
         !G &&
         a.sex !== "Gelding" &&
@@ -33556,6 +33641,10 @@ function H6({ st: e, race: a, close: n, commit: t }) {
         className: "muted",
         children: [a.age ? (a.ageMax ? `${a.age}-year-olds` : `${a.age}yo and up`) : "3yo and up", a.fillies ? " · fillies & mares" : "", a.maiden ? " · maidens" : "", " · purse ", L(a.purse)],
       }),
+      (() => {
+        let l = nkTrackText(a);
+        return l ? p("div", { className: "card small", children: [p("b", { children: ["\uD83C\uDFDF️ ", a.course] }), p("div", { children: ["The track: ", l.shape, "."] }), p("div", { className: "muted", children: ["Suits ", l.suits, "."] })] }) : null;
+      })(),
       d(Z6, { st: e, race: a, commit: t }),
       d(I6, { st: e, race: a }),
       s && p("p", { children: ["✅ Run. Winner: ", d("b", { children: s.runners[0].name }), " (", s.runners[0].ownerName, ")"] }),
@@ -33581,6 +33670,7 @@ function H6({ st: e, race: a, close: n, commit: t }) {
                             children: [
                               d("b", { children: l.name }),
                               p("div", { className: "muted", children: [UA(l, a, r, e.people[l.trainer], e.year, a.week), " · ", eb(l, a.dist, a.surface)] }),
+                              nkFitWord(l, a) && d("div", { className: "muted small", children: nkFitWord(l, a) }),
                               u.abroad &&
                                 p("div", {
                                   className: "muted small",
@@ -40703,6 +40793,29 @@ function QO({ st: e, sale: a, L: n, close: t }) {
       ],
     }),
   });
+}
+var nkStringMax = 10;
+function nkStringOn(e) { let a = Rl(e); return !!(a.on && a.string); }
+function nkInString(e, a) { return Rl(e).keep.includes(a.id); }
+function nkStringStart(e) {
+  let a = Rl(e),
+    n = (t) => { let r = t.record.filter((o) => o.pos === 1); return r.filter((o) => o.grade === "G1").length * 100 + r.filter((o) => /^G[23]$/.test(o.grade)).length * 30 + r.length * 5 + (t.earnings || 0) / 2e5 + (e.plans.some((o) => o.horseId === t.id) ? 3 : 0); };
+  a.on = !0; a.string = !0;
+  let t = Object.values(e.horses).filter((r) => r.owner === "player" && !r.retired && !r.dead && !r.role && e.year - r.born >= 2);
+  a.keep = [...a.keep.filter((r) => e.horses[r] && (e.horses[r].role || e.year - e.horses[r].born < 2)), ...t.sort((r, o) => n(o) - n(r)).slice(0, nkStringMax).map((r) => r.id)];
+  FR(e);
+}
+function nkStringStop(e) { let a = Rl(e); a.string = !1; a.on = !1; FR(e); }
+function nkStringToggle(e, a) {
+  let n = Rl(e);
+  if (n.keep.includes(a.id)) n.keep = n.keep.filter((t) => t !== a.id);
+  else {
+    let t = n.keep.filter((r) => { let o = e.horses[r]; return o && o.owner === "player" && !o.retired && !o.dead && !o.role; }).length;
+    if (t >= nkStringMax) return `Your string is full (${nkStringMax}). Hand one back to the trainer first.`;
+    n.keep.push(a.id);
+  }
+  FR(e);
+  return null;
 }
 function nkWaku(e, a) {
   if (!e) return 0;
