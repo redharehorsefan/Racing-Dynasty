@@ -25303,6 +25303,7 @@ function nkCardView({ st: e, race: a }) {
   if (!n) return null;
   return p(ee, { children: [
     d("h3", { children: "Race card" }),
+    p("div", { className: "small muted", children: ["Pace: ", nkPaceWord(n.map((t) => t.h)), nkDrawWord(a, n.length) ? " Draw: " + nkDrawWord(a, n.length) : ""] }),
     p("table", { className: "nk", children: [
       d("thead", { children: p("tr", { children: [d("th", { children: "Horse" }), d("th", { children: "Last runs" }), d("th", { className: "r", children: "Odds" })] }) }),
       d("tbody", { children: n.map(({ h: t, p: r }) => {
@@ -25316,6 +25317,7 @@ function nkCardView({ st: e, race: a }) {
               let A = n.map((T) => T.h).filter((T) => T !== t).map((T) => [T, nkH2H(e, t.name, T.name)]).filter(([, T]) => T && T.n >= 2).sort((T, D) => D[1].n - T[1].n)[0];
               return A ? p("span", { className: "sub", children: ["⚔️ Meets ", A[0].name, " for the ", ["", "", "third", "fourth", "fifth", "sixth", "seventh"][A[1].n] || A[1].n + 1 + "th", " time (", A[1].aw === A[1].bw ? `level at ${A[1].aw}–${A[1].bw}` : A[1].aw > A[1].bw ? `leads ${A[1].aw}–${A[1].bw}` : `trails ${A[1].aw}–${A[1].bw}`, ")"] }) : null;
             })(),
+            t.owner === "player" && n.length >= 8 && (() => { let A = nkStalls(e, a, n.map((T) => T.h), [])[n.findIndex((T) => T.h === t)], T = Math.ceil(n.length / 3); return A ? p("span", { className: "sub", children: ["Drawn ", A <= T ? "low" : A > n.length - T ? "high" : "in the middle", t.h.style ? ` · ${String(t.h.style).toLowerCase()}` : ""] }) : null; })(),
             t.owner === "player" && p("span", { className: "sub", children: ["\uD83C\uDFA4 Pressure: ", nkPressWord(i), t.pressRuns >= 2 ? ` · ${nkPressTrait(t)}` : ""] }),
           ] }),
           d("td", { children: nkForm(t.record) }),
@@ -25332,6 +25334,7 @@ function nkPressure(e, a, n) {
   let t = (a.rhype ?? 0) * 0.55 + (n.grade === "G1" ? 22 : n.grade === "G2" ? 9 : n.grade === "G3" ? 4 : 0);
   if (a.owner === "player") t += Math.min(16, nkLegacy(e, a, n).length * 8) + ((e.press?.promises || []).some((r) => r.status === "open" && r.horseId === a.id && r.target === n.name) ? 12 : 0);
   if (a.owner === "player" && n.grade === "G1" && nkBehind(e)) t += 8;
+  if (a.owner === "player" && n.grade === "G1" && e.goalMiss === e.year) t += 6;
   return Math.max(0, Math.min(100, Math.round(t)));
 }
 function nkPressWord(e) { return e >= 65 ? "crushing" : e >= 45 ? "heavy" : e >= 25 ? "building" : "quiet"; }
@@ -25384,7 +25387,7 @@ function nkRollAdd(e, a) {
     }
     if (n.grade === "G1") {
       let u = (e.recs = e.recs || {}), m = (u[i] = u[i] || {}), h = g$(a.runners[1]?.margin || ""), y = e.year - r.born;
-      if (h > 0 && (!m.m || h > m.m[0])) { if (m.m && l.length >= 3 && h >= 4) nkSaga(e, "\uD83D\uDCCF", `${r.name} wins the ${i} by ${nkMargin(a.runners[1].margin)}, the widest margin on record (${m.m[1]}, ${m.m[2]}, held it before).`); m.m = [h, r.name, e.year, a.runners[1].margin]; }
+      if (h > 0 && (!m.m || h > m.m[0])) { if (m.m && l.length >= 3 && h >= 4) nkSaga(e, "\uD83D\uDCCF", `${r.name} wins the ${i} by ${nkMargin(a.runners[1].margin)}, the widest margin on record. ${m.m[1]} held the mark from ${m.m[2]}.`); m.m = [h, r.name, e.year, a.runners[1].margin]; }
       if (!m.o || y > m.o[0]) { if (m.o && l.length >= 3 && y >= 6) nkSaga(e, "\uD83D\uDC74", `At ${y}, ${r.name} is the oldest winner of the ${i} on record.`); m.o = [y, r.name, e.year]; }
       if (t.ours && !l.some((f) => f[0] === e.year)) nkReignWin(e, r, i, l);
     }
@@ -25439,9 +25442,9 @@ function nkHistory({ st: e, back: a }) {
     d("p", { className: "small muted", children: "Records begin with the horses still on file when this page was first opened, and every Group 1 from then on." }),
     d("h3", { children: "Hall of Fame" }),
     (e.hall || []).length ? [...e.hall].reverse().map((s, l) => p("div", { className: "formrow", children: [p("span", { children: [s.k === "horse" ? "\uD83D\uDC0E " : "\uD83C\uDFA9 ", s.t] }), d("span", { className: "muted small", children: s.y })] }, l)) : d("p", { className: "muted small", children: "One horse and one rider or trainer are elected at the end of each year, once they have retired." }),
-    (e.nkDyn || []).length > 0 && p(ee, { children: [d("h3", { children: "The dynasty" }), [...e.nkDyn, nkReign(e)].map((s, l) => p("div", { className: "formrow", children: [p("span", { children: [d("b", { children: s.n || e.player.name }), " ", p("span", { className: "muted", children: [s.from, "–", s.to || "now"] })] }), p("span", { className: "small", children: [nkReignSum(s), " Group 1 wins"] })] }, l))] }),
+    (e.nkDyn || []).length > 0 && p(ee, { children: [d("h3", { children: "The dynasty" }), [...e.nkDyn, nkReign(e)].map((s, l) => p("div", { className: "formrow", children: [p("span", { children: [d("b", { children: s.n || e.player.name }), " ", p("span", { className: "muted", children: [s.from, "–", s.to || "now"] })] }), p("span", { className: "small", children: [nkReignSum(s), nkReignSum(s) === 1 ? " Group 1 win" : " Group 1 wins"] })] }, l))] }),
     (() => {
-      let s = Object.entries(e.lines || {}).map(([l, c]) => [l, c[e.year] || c[e.year - 1] || 0, Object.entries(c).sort((u, m) => m[1] - u[1])[0]]).sort((l, c) => c[1] - l[1] || c[2][1] - l[2][1]).slice(0, 8);
+      let s = Object.entries(nkLinesClean(e, e.lines || {})).map(([l, c]) => [l, c[e.year] || c[e.year - 1] || 0, Object.entries(c).sort((u, m) => m[1] - u[1])[0]]).sort((l, c) => c[1] - l[1] || c[2][1] - l[2][1]).slice(0, 8);
       return s.length > 0 && p(ee, { children: [d("h3", { children: "Sire lines" }), p("table", { className: "nk", children: [d("thead", { children: p("tr", { children: [d("th", { children: "Male line of" }), d("th", { children: "Latest season" }), d("th", { children: "Best season" })] }) }), d("tbody", { children: s.map(([l, c, u]) => p("tr", { children: [d("td", { children: d("b", { children: l }) }), d("td", { children: c ? `${c} G1 winner${c === 1 ? "" : "s"}` : "none" }), p("td", { className: "small", children: [u[1], " in ", u[0]] })] }, l)) })] }), d("p", { className: "small muted", children: "Group 1 winners descending from each stallion through the male line, grandsire and beyond." })] });
     })(),
     d("h3", { children: "Rivalries" }),
@@ -25686,7 +25689,7 @@ function pR(e, a, n, t, r, o) {
         .map((U) => [U.name, U.id]),
     ),
     I = n.length,
-    x = r.shuffle(n.map((U, X) => X + 1)),
+    x = nkStalls(e, a, n, r.shuffle(n.map((U, X) => X + 1))),
     E = a.dist <= 1400 && /Newmarket|Ascot|York|Curragh|Deauville|Chantilly|Flemington|Niigata/.test(a.course) && !a.jumps,
     Y = (U) => (U > 1.5 ? (U - 3000) / 3000 : (U - 0.5) * 2),
     Q = n.map((U, X) => OD(U) * 1.2 + Y(U.h.accel) * 0.3 + r.gauss(0, 0.35) + (x[X] <= 3 && U.h.style === "Front-runner" ? 0.15 : 0)),
@@ -25699,7 +25702,7 @@ function pR(e, a, n, t, r, o) {
         if (r.chance(0.035 + (zr < 0.35 ? 0.04 : 0))) ((V[X] = "slowly away"), (de -= U.h.style === "Closer" ? 0.04 : 0.08), (Q[X] -= 1.5));
         else if (!E && I >= 8 && U.h.style !== "Front-runner" && x[X] <= Math.ceil(I / 3) && r.chance(qe.includes("traffic") ? 0.05 : 0.12)) ((V[X] = "boxed in on the rail"), (de -= 0.12));
         else if (!E && x[X] > Math.floor((I * 2) / 3) && a.dist <= 1800 && r.chance(0.25)) ((V[X] = "wide trip"), (de -= 0.05));
-        if (!E && a.dist <= 1400 && I >= 8) de += x[X] <= 3 ? 0.03 : x[X] > I - 3 ? -0.03 : 0;
+        de += nkDrawEdge(a, x[X], I);
       }
       de += ((e.people[U.trainer]?.skill ?? 0.5) - 0.5) * 0.25 + ((T.get(A[X]) ?? 0.5) - 0.5) * (ra(a.circuit, "whipBan") ? 0.13 : 0.2);
       de += nkRepEdge(e.people[D.get(A[X]) || ""]) * 0.06 + nkRepEdge(e.people[U.trainer]) * 0.04;
@@ -27559,6 +27562,105 @@ function ZR(e) {
     e.races.find((n) => n.circuit === e.circuit && n.grade === "G1" && /Derby/.test(n.name))
   );
 }
+function nkG1Set(e) { if (!e._nkG1 || e._nkG1y !== e.year) { Object.defineProperty(e, "_nkG1", { value: new Set(e.races.filter((a) => a.grade === "G1").map((a) => nkRace(a.name))), enumerable: !1, writable: !0, configurable: !0 }); Object.defineProperty(e, "_nkG1y", { value: e.year, enumerable: !1, writable: !0, configurable: !0 }); } return e._nkG1; }
+// ============ season aims ============
+function nkYrRec(e, a) { return (e.record || []).filter((n) => +(String(n.date || "").match(/(\d{4})/)?.[1] || 0) === a); }
+function nkMineAll(e) { return Object.values(e.horses).filter((a) => a.owner === "player"); }
+function nkGoalOptions(e) {
+  let a = e.year, n = nkMineAll(e), t = nkRollOf(e), r = [], o = 0, i = 0;
+  for (let [s, l] of Object.entries(t)) if (nkG1Set(e).has(s)) for (let c of l) if (c[0] === a - 1 && c[6]) { o++; let u = n.find((m) => m.name === c[1] && !m.retired && !m.dead); if (u && r.length < 2 && e.races.some((m) => nkRace(m.name) === s && m.grade === "G1")) r.push({ k: "race", race: s, horse: u.name, text: `Win the ${s} again with ${u.name}` }); }
+  for (let s of n) i += nkYrRec(s, a - 1).filter((l) => l.pos === 1).length;
+  let s = ZR(e);
+  if (s && n.some((l) => a - l.born === 3 && !l.retired && l.record.some((c) => c.pos === 1))) r.push({ k: "race", race: nkRace(s.name), text: `Win the ${nkRace(s.name)}` });
+  let l = Math.max(1, Math.ceil(o * 0.75));
+  r.push({ k: "g1", n: l, text: o ? `Win at least ${l} Group 1 race${l === 1 ? "" : "s"}` : "Win a first Group 1" });
+  let c = Math.max(3, Math.round(i * 0.85));
+  r.push({ k: "wins", n: c, text: `Win at least ${c} races` });
+  let u = yd(e, a - 1).findIndex((m) => m.id === "player");
+  r.push(u >= 0 && u < 3 ? { k: "table", n: 1, text: "Be champion owner at home" } : { k: "table", n: 3, text: "Finish in the first three of the owners' table at home" });
+  for (let m of Object.values(e.stallions || {})) if (m.owner === "player" && !m.dead && !m.retired && r.filter((h) => h.k === "sire").length < 1) { let h = wA(e, m.name); if (h.runners >= 4 && !h.g1) r.push({ k: "sire", sire: m.name, text: `Get ${m.name} a first Group 1 winner` }); }
+  if (n.some((m) => m.bred && !m.retired)) r.push({ k: "bred", text: "Win a graded race with a horse you bred" });
+  if (n.some((m) => a - m.born === 2)) r.push({ k: "juv", text: "Win a graded race with a 2-year-old" });
+  return r;
+}
+function nkGoalMet(e, a, n) {
+  let t = nkRollOf(e), r = nkMineAll(e), o = (i) => nkYrRec(i, n).some((s) => s.pos === 1 && /^G[123]$/.test(s.grade));
+  if (a.k === "race") return (t[a.race] || []).some((i) => i[0] === n && i[6] && (!a.horse || i[1] === a.horse)) || r.some((i) => (!a.horse || i.name === a.horse) && nkYrRec(i, n).some((s) => s.pos === 1 && nkRace(s.race) === a.race));
+  if (a.k === "g1") return Object.entries(t).reduce((i, [s, l]) => i + (nkG1Set(e).has(s) ? l.filter((c) => c[0] === n && c[6]).length : 0), 0) >= a.n;
+  if (a.k === "wins") return r.reduce((i, s) => i + nkYrRec(s, n).filter((l) => l.pos === 1).length, 0) >= a.n;
+  if (a.k === "table") { let i = yd(e, n).findIndex((s) => s.id === "player"); return i >= 0 && i < a.n; }
+  if (a.k === "sire") return Object.values(t).some((i) => i.some((s) => s[0] === n && s[2] === a.sire));
+  if (a.k === "bred") return r.some((i) => i.bred && o(i));
+  if (a.k === "juv") return r.some((i) => n - i.born === 2 && o(i));
+  return !1;
+}
+function nkGoalsJudge(e) {
+  let a = e.goals, n = e.year - 1;
+  if (!a || a.y !== n || a.judged || !a.picks?.length) return;
+  a.judged = 1;
+  let t = a.picks.map((o) => [o, nkGoalMet(e, o, n)]), r = t.filter((o) => o[1]).length;
+  for (let [o, i] of t) o.met = i ? 1 : 0;
+  oa(e).infamy = Math.min(1000, Math.max(0, (oa(e).infamy || 0) + r * 8 - (t.length - r) * 3));
+  let o = r === t.length ? 6 : r === 0 ? -6 : 0;
+  if (o) for (let i of Object.values(e.staff || {})) if (i) i.morale = Math.max(0, Math.min(100, (i.morale ?? 60) + o));
+  if (r === 0) e.goalMiss = e.year;
+  nkSaga(e, r === t.length ? "\uD83C\uDFAF" : "\uD83D\uDCCB", `Season review ${n}: you set ${t.length} aim${t.length === 1 ? "" : "s"} and met ${r === t.length ? (r === 1 ? "it" : "all of them") : r === 0 ? "none" : r}. ${t.map(([i, s]) => `${s ? "✓" : "✗"} ${i.text}`).join(". ")}.${r === t.length ? " The yard is buzzing." : r === 0 ? " The papers are asking what went wrong, and the yard feels it." : ""}`);
+}
+function nkGoalsCard({ st: e, commit: a }) {
+  let n = e.goals && e.goals.y === e.year ? e.goals : null, [t, r] = O([]), o = ia(() => (n ? [] : nkGoalOptions(e)), [e.year, !!n]);
+  if (n?.skip) return null;
+  if (n) return p("div", { className: "card", children: [d("b", { children: "\uD83C\uDFAF This season's aims" }), n.picks.map((i, s) => { let l = nkGoalMet(e, i, e.year); return p("div", { className: "small", style: { marginTop: 4 }, children: [d("span", { className: l ? "pos" : "muted", children: l ? "✓ " : "○ " }), i.text] }, s); })] });
+  if (e.week > 30 || !o.length) return null;
+  return p("div", { className: "card", children: [
+    d("b", { children: "\uD83C\uDFAF Set this season's aims" }),
+    d("div", { className: "small muted", children: "Pick up to three. In December the press and your yard judge you against them: meet them and your name grows, miss them all and the pressure rises next year." }),
+    d("div", { className: "seg wrap", style: { marginTop: 6 }, children: o.map((i, s) => d("button", { className: t.includes(s) ? "on" : "", onClick: () => r(t.includes(s) ? t.filter((l) => l !== s) : t.length < 3 ? [...t, s] : t), children: i.text }, s)) }),
+    p("div", { className: "row", style: { marginTop: 6 }, children: [
+      d("button", { className: "primary", disabled: !t.length, onClick: () => { ((e.goals = { y: e.year, picks: t.map((i) => o[i]) }), a && a(e), W("Aims set for " + e.year + ".")); }, children: "Confirm" }),
+      d("button", { className: "ghost", onClick: () => { ((e.goals = { y: e.year, picks: [], skip: 1 }), a && a(e)); }, children: "No aims this year" }),
+    ] }),
+  ] });
+}
+// ============ the week at a glance ============
+function nkDigest({ st: e }) {
+  let a = e.plans.map((s) => [e.horses[s.horseId], e.races.find((l) => l.id === s.raceId)]).filter(([s, l]) => s && l && s.owner === "player" && l.week === e.week && !e.results[l.id] && !s.injury),
+    n = [];
+  a.sort((s, l) => ({ G1: 0, G2: 1, G3: 2, Listed: 3 }[s[1].grade] ?? 4) - ({ G1: 0, G2: 1, G3: 2, Listed: 3 }[l[1].grade] ?? 4));
+  for (let s of e.races) if (s.week === e.week - 1 && e.results[s.id]) for (let l of e.results[s.id].runners || []) if (l.ours) n.push([l, s]);
+  n.sort((s, l) => s[0].pos - l[0].pos);
+  let t = (e.plots || []).filter((s) => { let l = s.chapters[s.chapters.length - 1]; return l && l.y === e.year && l.w >= e.week - 1; }).slice(-3),
+    r = nkStringOn(e) ? _e(e).filter((s) => nkInString(e, s)) : _e(e), o = r.filter((s) => !s.injury && !s.retired && e.year - s.born >= 2 && !e.plans.some((l) => l.horseId === s.id)),
+    i = e.pendingInterview ? "A reporter is waiting for your answer." : e.sales?.length ? `The ${e.sales[0].name.replace(/ \d{4}$/, "")} is open (More → Sales).` : (!e.goals || e.goals.y !== e.year) && e.week <= 30 ? "You have not set this season's aims yet." : o.length ? `${o.length} of your ${nkStringOn(e) ? "string" : "horses"} ${o.length === 1 ? "has" : "have"} no race planned: ${o.slice(0, 3).map((s) => s.name).join(", ")}${o.length > 3 ? "…" : ""}.` : "";
+  if (!a.length && !n.length && !t.length && !i) return null;
+  let s = (l) => ["", "1st", "2nd", "3rd"][l] || l + "th";
+  return p("div", { className: "card", children: [
+    d("b", { children: "\uD83D\uDCC5 This week" }),
+    a.length > 0 && p("div", { className: "small", style: { marginTop: 4 }, children: [d("span", { className: "muted", children: "Running: " }), a.slice(0, 5).map(([l, c], u) => p("span", { children: [u ? " · " : "", d("b", { children: l.name }), " ", nkRace(c.name), /^G[123]$/.test(c.grade) ? ` (${c.grade})` : ""] }, u)), a.length > 5 ? ` and ${a.length - 5} more` : ""] }),
+    n.length > 0 && p("div", { className: "small", style: { marginTop: 4 }, children: [d("span", { className: "muted", children: "Last week: " }), n.slice(0, 5).map(([l, c], u) => p("span", { children: [u ? " · " : "", d("b", { className: l.pos === 1 ? "pos" : "", children: l.name }), " ", s(l.pos), " ", nkRace(c.name)] }, u)), n.length > 5 ? ` and ${n.length - 5} more` : ""] }),
+    t.map((l) => p("div", { className: "small", style: { marginTop: 4 }, children: [d("span", { className: "muted", children: "Story: " }), d("b", { children: l.title }), ". ", l.chapters[l.chapters.length - 1].t] }, l.id)),
+    i && p("div", { className: "small", style: { marginTop: 4 }, children: [d("span", { className: "muted", children: "Needs you: " }), i] }),
+  ] });
+}
+// ============ pace and draw ============
+function nkStalls(e, a, n, t) {
+  try { let r = n.map((o, i) => [nkHash(o.id + "|" + a.id + "|" + e.year), i]).sort((o, i) => o[0] - i[0]), o = []; r.forEach(([, i], s) => (o[i] = s + 1)); return o.length === n.length ? o : t; } catch (r) { return t; }
+}
+function nkStraight(e) { return e.dist <= 1400 && /Newmarket|Ascot|York|Curragh|Deauville|Chantilly|Flemington|Niigata/.test(e.course) && !e.jumps; }
+function nkDrawEdge(e, a, n) {
+  if (e.jumps || n < 8 || nkStraight(e)) return 0;
+  let t = nkTrackOf(e), r = Math.ceil(n / 3);
+  if (t.includes("T") && e.dist <= 1800) return a <= r ? 0.05 : a > n - r ? -0.05 : 0;
+  if (t.includes("L")) return 0;
+  return e.dist <= 1400 ? (a <= 3 ? 0.03 : a > n - 3 ? -0.03 : 0) : 0;
+}
+function nkDrawWord(e, a) {
+  if (e.jumps || a < 8) return "";
+  if (nkStraight(e)) return "Straight course: the draw is not a factor.";
+  let n = nkTrackOf(e);
+  return n.includes("T") && e.dist <= 1800 ? "Low draws are a real help round these turns." : n.includes("L") ? "The draw matters little here." : e.dist <= 1400 ? "A low draw is a small help over this trip." : "";
+}
+function nkPaceWord(e) { let a = e.filter((n) => n.h.style === "Front-runner").length; return a >= 3 ? `${a} front-runners are declared: expect a fast pace, which suits the closers.` : a === 0 ? "No natural leader in the field: a slow pace is likely, which suits whoever goes on and hurts the closers." : "An even pace looks likely."; }
+
 // ============ people remember ============
 function nkMemo(e, a) {
   let n = (e.memo = e.memo || []);
@@ -27603,7 +27705,7 @@ function nkReign(e) {
   let a = e.reign;
   if (!a) {
     a = e.reign = { n: e.player.name, from: Math.min(e.year, e.plots?.find((n) => n.kind === "rookie")?.chapters?.[0]?.y ?? e.year, ...Object.values(e.roll || {}).flatMap((n) => n.filter((t) => t[6]).map((t) => t[0]))), g1: {} };
-    for (let n of Object.values(e.roll || {})) for (let t of n) if (t[6] && t[0] >= a.from) a.g1[t[0]] = (a.g1[t[0]] || 0) + 1;
+    for (let [nkK, n] of Object.entries(e.roll || {})) if (nkG1Set(e).has(nkK)) for (let t of n) if (t[6] && t[0] >= a.from) a.g1[t[0]] = (a.g1[t[0]] || 0) + 1;
   }
   if (!a.n) a.n = e.player.name;
   return a;
@@ -27627,7 +27729,7 @@ function nkReignWin(e, a, n, t) {
   }
 }
 function nkReignYear(e) {
-  let a = nkReign(e), n = (e.nkDyn || []).slice(-1)[0], t = e.year - a.from + 1;
+  let a = nkReign(e), n = (e.nkDyn || []).slice(-1)[0], t = e.year - a.from;
   if (!n || t > 12 || t < 1) return;
   let r = nkReignSum(a), o = nkReignSum(n, n.from + t);
   nkSaga(e, "\uD83D\uDC51", `${t} season${t === 1 ? "" : "s"} in charge: ${e.player.name} has ${r} Group 1 win${r === 1 ? "" : "s"}. At the same point ${n.n} had ${o}.${r < o ? " The papers have noticed." : r > o ? " The heir is ahead of the old master." : ""}`);
@@ -27636,18 +27738,25 @@ function nkBehind(e) { let a = e.reign, n = (e.nkDyn || []).slice(-1)[0]; if (!a
 
 // ============ sire lines: who is rising, who is dying out ============
 function nkLineOf(e, a) { let n = [], t = a; for (let r = 0; r < 4 && t && t !== "Unknown"; r++) { n.push(t); t = at(e, t).sire; } return n; }
+function nkLinesClean(e, a) {
+  let n = Object.keys(a), t = {};
+  for (let r of n) t[r] = JSON.stringify(Object.entries(a[r]).sort());
+  for (let r of n) { let o = nkLineOf(e, r).slice(1); for (let i of o) if (a[i] && t[i] === t[r]) delete a[i]; }
+  return a;
+}
 function nkLinesYear(e) {
   try {
+    let nkY = e.year - 1;
     let a = {};
-    for (let i of Object.values(nkRollOf(e))) for (let s of i) if (s[2] && s[0] >= e.year - 12) for (let l of nkLineOf(e, s[2]).slice(1)) ((a[l] = a[l] || {})[s[0]] = (a[l][s[0]] || 0) + 1);
+    for (let i of Object.values(nkRollOf(e))) for (let s of i) if (s[2] && s[0] >= nkY - 12) for (let l of nkLineOf(e, s[2]).slice(1)) ((a[l] = a[l] || {})[s[0]] = (a[l][s[0]] || 0) + 1);
     for (let i of Object.keys(a)) if (Math.max(...Object.values(a[i])) < 2) delete a[i];
-    e.lines = a;
+    e.lines = nkLinesClean(e, a);
     let nkFirst0 = !e.linesF, n = (e.linesF = e.linesF || {}), t = 0, r = Object.values(e.stallions || {}).filter((i) => !i.dead && !i.retired && i.name), o = (i) => r.filter((s) => nkLineOf(e, s.name).slice(1).includes(i)), nkFirst = nkFirst0, nkOne = 0;
-    for (let [i, s] of Object.entries(a).sort((l, c) => (c[1][e.year] || 0) - (l[1][e.year] || 0))) {
+    for (let [i, s] of Object.entries(a).sort((l, c) => (c[1][nkY] || 0) - (l[1][nkY] || 0))) {
       if (t >= 3) break;
-      let l = s[e.year] || 0, c = Math.max(0, ...Object.entries(s).filter(([u]) => +u < e.year).map(([, u]) => u)), u = Object.entries(s).sort((m, h) => h[1] - m[1])[0];
+      let l = s[nkY] || 0, c = Math.max(0, ...Object.entries(s).filter(([u]) => +u < nkY).map(([, u]) => u)), u = Object.entries(s).sort((m, h) => h[1] - m[1])[0];
       if (l >= 3 && l > c && c > 0) (t++, nkSaga(e, "\uD83C\uDF33", `The ${i} sire line is on the rise: ${l} Group 1 winners this year come down from him in the male line, its best season on record.`));
-      else if (!l && !s[e.year - 1] && s[e.year - 2] && c >= 3) (t++, nkSaga(e, "\uD83C\uDF42", `The ${i} sire line, which had ${u[1]} Group 1 winners in ${u[0]}, has now gone two seasons without one.`));
+      else if (!l && !s[nkY - 1] && s[nkY - 2] && c >= 3) (t++, nkSaga(e, "\uD83C\uDF42", `The ${i} sire line, which had ${u[1]} Group 1 winners in ${u[0]}, has now gone two seasons without one.`));
     }
     for (let [i, s] of Object.entries(a)) {
       if (t >= 4 || Math.max(...Object.values(s)) < 3 || !r.length) continue;
@@ -30249,7 +30358,7 @@ function M1(e, a, n, nkMode = 0) {
   if (!r || r.owner !== "player" || r.record.length || t == null || te(r, e.year) !== t) return "Only unraced horses of the right age can be consigned here (foals, yearlings or 2-year-olds).";
   if (a.foreign) return "Consign at a sale in your own country.";
   if (a.kind === "2yo in training") r.breeze = kN(r, new H((e.seed + n.length * 31) >>> 0));
-  let nkEst = KR(e, r, a), nkRng = new H((e.seed + n.length * 53 + a.opens * 7 + e.year) >>> 0),
+  let nkEst = KR(e, r, a), nkRng = new H((e.seed + nkHash(n) + a.opens * 7 + e.year) >>> 0),
     nkBid = Math.max(5000, Math.round((nkEst * R(Math.exp(nkRng.gauss(0, 0.22)), 0.6, 1.7)) / 5000) * 5000),
     nkRes = nkMode === 2 ? Math.round((nkEst * 1.2) / 5000) * 5000 : nkMode === 1 ? Math.round((nkEst * 0.85) / 5000) * 5000 : 0;
   if (nkBid < nkRes) {
@@ -30732,7 +30841,12 @@ function O1(e, a, n) {
       s = ze(e, n),
       l = t.h.talent * 0.15,
       u = e.jockeyFavour?.id === n && e.jockeyFavour.until >= e.year * 52 + e.week ? 0.98 : R(0.55 + (s - 50) / 90 + l - Math.max(0, (o?.skill ?? 0.5) - 0.8) * 0.8, 0.1, 0.96);
-    if (!i.chance(u)) return (pe(e, n, -1), `${o?.name} turns down the ride (${Math.round(u * 100)}% chance). ${s < 45 ? "They don't owe you anything." : "Already committed elsewhere."}`);
+    let nkRp = o ? nkRepInit(e, o) : 0, nkG = (e.memo || []).find((nkM) => nkM.k === "jocked" && nkM.pid === n), nkWeak = nkRp >= 60 && !t.record.some((nkM) => nkM.pos <= 3 && /^G[123]$|Listed/.test(nkM.grade)) && t.h.talent < 1.2, nkWhy = "";
+    if (!(e.jockeyFavour?.id === n && e.jockeyFavour.until >= e.year * 52 + e.week)) {
+      if (nkWeak) ((u = Math.max(0.05, u - ((nkRp - 50) / 100) * 0.6)), (nkWhy = "A rider of that standing is waiting for better horses."));
+      if (nkG) ((u = Math.max(0.05, u * 0.55)), (nkWhy = `Being taken off ${nkG.h} in ${nkG.y} has not been forgotten.`));
+    }
+    if (!i.chance(u)) return (pe(e, n, -1), `${o?.name} turns down the ride. ${nkWhy || (s < 45 ? "They don't owe you anything." : "Already committed elsewhere.")}`);
   }
   let r = t.jockey;
   if (((t.jockey = n || void 0), r && r !== n)) (pe(e, r, -3), t.record?.some((nkW) => nkW.pos === 1) && e.people[r] && nkMemo(e, { k: "jocked", pid: r, n: e.people[r].name, h: t.name, hid: t.id }));
@@ -32110,7 +32224,7 @@ function V1() {
         p("main", {
           className: "content",
           children: [
-            t === "home" && d($6, { st: e, open: i }),
+            t === "home" && d($6, { st: e, open: i, commit: G }),
             t === "stable" && d(N6, { st: e, open: l, commit: G }),
             t === "races" && d(L6, { st: e, open: u }),
             t === "log" && d(F6, { st: e, open: i }),
@@ -32429,7 +32543,7 @@ function k6({ onStart: e }) {
     className: "title",
     children: [
       d("h1", { children: "\uD83C\uDFC7 Racing Dynasty" }),
-      p("p", { className: "muted", children: ["v0.8 · build ", "31Dec-nk9"] }),
+      p("p", { className: "muted", children: ["v0.8 · build ", "31Dec-nk10"] }),
       Array.from({ length: B0 }, (c, u) => u + 1).map((c) => {
         let u = _l(c);
         return p(
@@ -32769,7 +32883,7 @@ function A6(e, a, n) {
   if (/\((G[123])\)|\bG[123]\b|Grade [123]|Group [123]/.test(a.text)) return !0;
   return n.some((t) => t && a.text.includes(t));
 }
-function $6({ st: e, open: a }) {
+function $6({ st: e, open: a, commit: nkCommit }) {
   let [n, t] = O(!1),
     [, r] = O(0),
     o = Object.values(e.owners)
@@ -32799,6 +32913,8 @@ function $6({ st: e, open: a }) {
     h = "";
   return p("div", {
     children: [
+      d(nkDigest, { st: e }),
+      d(nkGoalsCard, { st: e, commit: nkCommit }),
       d(w6, { st: e }),
       d(vO, { st: e }),
       d(GO, { st: e }),
@@ -34893,12 +35009,13 @@ function j6({ st: e, commit: a, quit: n, openHorse: t, view: r, setView: o }) {
       d("div", { className: "menuhd", children: "Your world" }),
       d("button", { onClick: () => o("ownership"), children: "\uD83C\uDFE2 Ownership & clubs" }),
       p("button", { onClick: () => o("stables"), children: ["\uD83C\uDF0D Stables & relocation", e.exile ? " (exile)" : ""] }),
+      d("button", { onClick: () => o("family"), children: "\uD83D\uDC6A Family & heirs" }),
+      e.war && d("button", { className: "primary", onClick: () => o("war"), children: "⚔️ Succession war" }),
+      d("div", { className: "menuhd", children: "Background" }),
       d("button", { onClick: () => o("empire"), children: "\uD83C\uDFF0 Empire" }),
       d("button", { onClick: () => o("org"), children: "\uD83C\uDFDB️ Organisation chart" }),
       d("button", { onClick: () => o("politics"), children: "\uD83C\uDFDB️ Politics & world" }),
-      d("button", { onClick: () => o("family"), children: "\uD83D\uDC6A Family & heirs" }),
       p("button", { onClick: () => o("confidants"), children: ["\uD83E\uDEC2 Confidants", Object.keys(e.confidants || {}).length ? ` (${Object.keys(e.confidants).length})` : ""] }),
-      e.war && d("button", { className: "primary", onClick: () => o("war"), children: "⚔️ Succession war" }),
       d("div", { className: "menuhd", children: "Game" }),
       d("button", { onClick: () => o("help"), children: "\uD83D\uDCD6 How to play" }),
       d("button", { onClick: () => o("settings"), children: "⚙️ Settings" }),
@@ -35416,7 +35533,7 @@ function q6({ st: e, name: a, male: n, pick: t }) {
       if (!c || u > 5) return;
       let h = 2 ** (5 - u), nkN = nkI || !nkRec(c.name);
       if (nkI) nkAny = !0;
-      (s.push({ n: c, g: u, row: m, span: h, inv: nkI }), l(c.sire, u + 1, m, nkN), l(c.dam, u + 1, m + h / 2, nkN));
+      (s.push({ n: c, g: u, row: m, span: h, inv: nkI }), l(c.sire, u + 1, m, nkN && !/^an? .+ mare$/.test(c.name) && !(c === r.dam && et(e).get(a)?.damsire === c.sire?.name)), l(c.dam, u + 1, m + h / 2, nkN));
     };
   return (
     l(r.sire, 1, 0, !nkRec(a)),
@@ -41534,10 +41651,11 @@ function nkYearEnd(e, a) {
     if (o) { let l = `${o.name}, ${o.role}: ${o.cw || 0} wins, ${o.cg1} at Group 1${nkBestHorse(o) ? `; best horse ${nkBestHorse(o)}` : ""}.`; n.push({ y: e.year, k: o.role, n: o.name, t: l }); nkSaga(e, "\uD83C\uDFDB️", `Hall of Fame ${e.year}: ${l}`); }
     nkLinesYear(e);
     try { nkReignYear(e); } catch (l) {}
+    try { nkGoalsJudge(e); } catch (l) {}
     // the decade in review
     if (e.year % 10 === 0) {
       let l = {}, c = {}, u = {}, m = 0, h = 0;
-      for (let y of Object.values(nkRollOf(e))) for (let f of y) if (f[0] >= e.year - 10 && f[0] < e.year) { l[f[1]] = (l[f[1]] || 0) + 1; if (f[4] && !/local rider/i.test(f[4])) c[f[4]] = (c[f[4]] || 0) + 1; u[f[2]] = (u[f[2]] || 0) + 1; h++; if (f[6]) m++; }
+      for (let [nkK, y] of Object.entries(nkRollOf(e))) if (nkG1Set(e).has(nkK)) for (let f of y) if (f[0] >= e.year - 10 && f[0] < e.year) { l[f[1]] = (l[f[1]] || 0) + 1; if (f[4] && !/local rider/i.test(f[4])) c[f[4]] = (c[f[4]] || 0) + 1; u[f[2]] = (u[f[2]] || 0) + 1; h++; if (f[6]) m++; }
       let y = (f) => Object.entries(f).sort((g, v) => v[1] - g[1])[0];
       if (h >= 20) { let f = y(l), g = y(c), v = y(u); nkSaga(e, "\uD83D\uDCD6", `The ${e.year - 10}s in review: ${f[0]} was the horse of the decade with ${f[1]} Group 1 wins${g ? `; ${g[0]} rode ${g[1]} top-level winners` : ""}${v ? `; ${v[0]} was the leading sire of big-race winners (${v[1]})` : ""}. Your colours won ${m} of the ${h} Group 1s on record.`); }
     }
@@ -41586,3 +41704,9 @@ m5().finally(() => {
   }
   Gy(document.getElementById("root")).render(d(V1, {}));
 });
+
+globalThis.__nk = { M1, nkMemo, nkMemoRace, nkRollAdd, nkRollOf, nkReign, nkReignEnd, nkReignYear, nkCallback, nkLinesYear, nkGoalOptions, nkGoalsJudge, nkYearEnd, O1, nkRepInit };
+
+// real pedigrees added for well-known stallions (sire, dam)
+var nkPedAdd = {"Bayside Boy": ["New Bay", "Alava"], "Good Magic": ["Curlin", "Glinda the Good"], "Practical Joke": ["Into Mischief", "Halo Humor"], "Too Darn Hot": ["Dubawi", "Dar Re Mi"], "Study Of Man": ["Deep Impact", "Second Happiness"], "Baaeed": ["Sea The Stars", "Aghareed"], "Blue Point": ["Shamardal", "Scarlett Rose"], "Churchill": ["Galileo", "Meow"], "No Nay Never": ["Scat Daddy", "Cat's Eye Witness"], "Saxon Warrior": ["Deep Impact", "Maybe"], "St Mark's Basilica": ["Siyouni", "Cabaret"], "Starspangledbanner": ["Choisir", "Gold Anthem"], "Ten Sovereigns": ["No Nay Never", "Seeking Solace"], "Persian King": ["Kingman", "Pretty Please"], "Almanzor": ["Wootton Bassett", "Darkova"], "Ace Impact": ["Cracksman", "Absolutly Me"], "Vadeni": ["Churchill", "Vaderana"], "Rey de Oro": ["King Kamehameha", "La Dorada"], "Satono Diamond": ["Deep Impact", "Malpensa"], "Efforia": ["Epiphaneia", "Katies Heart"], "Capitalist": ["Written Tycoon", "Kitalpha"], "Extreme Choice": ["Not A Single Doubt", "Extremely"], "I Am Invincible": ["Invincible Spirit", "Cannarelle"], "Pierro": ["Lonhro", "Miss Right Note"], "Russian Revolution": ["Snitzel", "Ballet d'Amour"], "Written Tycoon": ["Iglesia", "Party Miss"], "Bolt d'Oro": ["Medaglia d'Oro", "Globe Trot"], "Charlatan": ["Speightstown", "Authenticity"], "Corniche": ["Quality Road", "Wasted Tears"], "Cyberknife": ["Gun Runner", "Awesome Flower"], "Elite Power": ["Curlin", "Broadway's Alibi"], "Instilled Regard": ["Arch", "Enhancing"], "Jack Christopher": ["Munnings", "Rushin No Blushin"], "Jackie's Warrior": ["Maclean's Music", "Unicorn Girl"], "Liam's Map": ["Unbridled's Song", "Miss Macy Sue"], "Maclean's Music": ["Distorted Humor", "Forest Music"], "Mage": ["Good Magic", "Puca"], "Mandaloun": ["Into Mischief", "Brooch"], "McKinzie": ["Street Sense", "Runway Model"], "Mitole": ["Eskendereya", "Indian Miss"], "Mo Donegal": ["Uncle Mo", "Callingmissbrown"], "National Treasure": ["Quality Road", "Treasure"], "Olympiad": ["Speightstown", "Tokyo Time"], "Omaha Beach": ["War Front", "Charming"], "Sierra Leone": ["Gun Runner", "Heavenly Love"], "Street Sense": ["Street Cry", "Bedazzle"], "Taiba": ["Gun Runner", "Needmore Flattery"], "Twirling Candy": ["Candy Ride", "House of Danzing"], "Union Rags": ["Dixie Union", "Tempo"], "Volatile": ["Violence", "Melody Lady"], "Zandon": ["Upstart", "Memories Prevail"], "Acclamation": ["Royal Applause", "Princess Athena"], "Showcasing": ["Oasis Dream", "Arabesque"], "Sea The Moon": ["Sea The Stars", "Sanwa"], "Pinatubo": ["Shamardal", "Lava Flow"], "Perfect Power": ["Ardad", "Sagely"], "Palace Pier": ["Kingman", "Beach Frolic"], "Mostahdaf": ["Frankel", "Handassa"], "Mohaather": ["Showcasing", "Roodeye"], "Havana Grey": ["Havana Gold", "Blanc de Chine"], "Golden Horn": ["Cape Cross", "Fleche d'Or"], "Chaldean": ["Frankel", "Suelita"], "Ardad": ["Kodiac", "Good Clodora"], "Australia": ["Galileo", "Ouija Board"], "Blackbeard": ["No Nay Never", "Muirin"], "Calyx": ["Kingman", "Helleborine"], "Cotai Glory": ["Exceed And Excel", "Continua"], "Dawn Approach": ["New Approach", "Hymn of the Dawn"], "Earthlight": ["Shamardal", "Winters Moon"], "Ghaiyyath": ["Dubawi", "Nightime"], "Gleneagles": ["Galileo", "You'resothrilling"], "Hurricane Lane": ["Frankel", "Gale Force"], "Kodiac": ["Danehill", "Rafha"], "Little Big Bear": ["No Nay Never", "Adventure Seeker"], "Magna Grecia": ["Invincible Spirit", "Cabaret"], "Mehmas": ["Acclamation", "Lucina"], "Native Trail": ["Oasis Dream", "Needleleaf"], "New Bay": ["Dubawi", "Cinnamon Bay"], "Paddington": ["Siyouni", "Modern Eagle"], "Phoenix of Spain": ["Lope de Vega", "Lucky Clio"], "Sioux Nation": ["Scat Daddy", "Dream the Blues"], "Sottsass": ["Siyouni", "Starlet's Sister"], "Teofilo": ["Galileo", "Speirbhean"], "Waldgeist": ["Galileo", "Waldlerche"], "Goken": ["Kendargent", "Gooseley Chope"], "Hello Youmzain": ["Kodiac", "Spasha"], "Intello": ["Galileo", "Impressionnante"], "Kendargent": ["Kendor", "Pax Bella"], "Muhaarar": ["Oasis Dream", "Tahrir"], "Postponed": ["Dubawi", "Ever Rigg"], "Recoletos": ["Whipper", "Highphar"], "Victor Ludorum": ["Shamardal", "Antiquities"], "Wooded": ["Wootton Bassett", "Frida La Blonde"], "Zarak": ["Dubawi", "Zarkava"], "Big Rock": ["Rock of Gibraltar", "Hardiyna"], "Sealiway": ["Galiway", "Kensea"], "Al Wukair": ["Dream Ahead", "Macheera"], "Brametot": ["Rajsaman", "Morning Light"], "Le Havre": ["Noverre", "Marie Rheinberg"], "Suave Richard": ["Heart's Cry", "Pirramimma"], "Drefong": ["Gio Ponti", "Eltimaas"], "Henny Hughes": ["Hennessy", "Meadow Flyer"], "Mind Your Biscuits": ["Posse", "Jazzmane"], "Saturnalia": ["Lord Kanaloa", "Cesario"], "Leontes": ["King Kamehameha", "Cesario"], "Satono Crown": ["Marju", "Jioconda"], "Mikki Isle": ["Deep Impact", "Star Isle"], "Kinshasa no Kiseki": ["Fuji Kiseki", "Keltshaan"], "Copano Rickey": ["Gold Allure", "Copano Nikita"], "Sinister Minister": ["Old Trieste", "Sweet Minister"], "Mozu Ascot": ["Frankel", "India"], "Fiero": ["Deep Impact", "Ruby"], "Big Arthur": ["Sakura Bakushin O", "Siyabona"], "Danon Premium": ["Deep Impact", "Indiana Gal"], "Fierement": ["Deep Impact", "Lune d'Or"], "World Premiere": ["Deep Impact", "Mandela"], "Shahryar": ["Deep Impact", "Dubai Majesty"], "Titleholder": ["Duramente", "Mowen"], "Geoglyph": ["Drefong", "Aromatico"], "Jack d'Or": ["Maurice", "Ravioli"], "Panthalassa": ["Lord Kanaloa", "Miss Pemberley"], "Just a Way": ["Heart's Cry", "Sibyl"], "Bricks and Mortar": ["Giant's Causeway", "Beyond the Waves"], "Nadal": ["Blame", "Ascending Angel"], "Cafe Pharoah": ["American Pharoah", "Mary's Follies"], "Chrysoberyl": ["Gold Allure", "Chrysoprase"], "Ushba Tesoro": ["Orfevre", "Millefeui Attach"], "Danon Smash": ["Lord Kanaloa", "Spinning Wildcat"], "Admire Mars": ["Daiwa Major", "Via Medici"], "Stay Foolish": ["Stay Gold", "Kauai Lane"], "Logotype": ["Lohengrin", "Stereotype"], "Rulership": ["King Kamehameha", "Air Groove"], "Lemon Pop": ["Lemon Drop Kid", "Unreachable"], "Pyro": ["Pulpit", "Wild Vision"], "Adayar": ["Frankel", "Anna Salai"], "Gold Ship": ["Stay Gold", "Point Flag"], "Anamoe": ["Street Boss", "Anamato"], "Bivouac": ["Exceed And Excel", "Dazzler"], "Brazen Beau": ["I Am Invincible", "Sansadee"], "Broadsiding": ["Too Darn Hot", "Speedway"], "Castelvecchio": ["Dundeel", "St Therese"], "City Of Troy": ["Justify", "Together Forever"], "Dubious": ["Not A Single Doubt", "Suspicieuse"], "Dundeel": ["High Chaparral", "Stareel"], "Farnan": ["Not A Single Doubt", "Tallow"], "Hanseatic": ["Street Boss", "Itameri"], "Home Affairs": ["I Am Invincible", "Miss Interiors"], "Kermadec": ["Teofilo", "Hy Fuji"], "Ole Kirk": ["Written Tycoon", "Naturale"], "Pierata": ["Pierro", "November Flight"], "Pride Of Dubai": ["Street Cry", "Al Anood"], "Shamus Award": ["Snitzel", "Sunset Express"], "Shinzo": ["Snitzel", "Samaready"], "Sizzling": ["Snitzel", "Admirelle"], "So You Think": ["High Chaparral", "Triassic"], "Spirit of Boom": ["Sequalo", "Temple Spirit"], "Stay Inside": ["Extreme Choice", "Nothin' Leica Storm"], "Street Boss": ["Street Cry", "Blushing Ogygian"], "Switzerland": ["Snitzel", "Ms Bad Behavior"], "Tagaloa": ["Lord Kanaloa", "Vasilissa"], "Trapeze Artist": ["Snitzel", "Treppes"], "Wandjina": ["Snitzel", "La Bamba"], "Wild Ruler": ["Snitzel", "Gypsy Robin"], "Frosted": ["Tapit", "Fast Cookie"], "Blame": ["Arch", "Liable"], "Audible": ["Into Mischief", "Blue Devil Bel"], "Maxfield": ["Street Sense", "Velvety"], "Cairo Prince": ["Pioneerof the Nile", "Holy Bubbette"], "Goldencents": ["Into Mischief", "Golden Works"], "Oscar Performance": ["Kitten's Joy", "Devine Actress"], "Girvin": ["Tale of Ekati", "Catch the Moon"], "Country House": ["Lookin At Lucky", "Quake Lake"], "Rombauer": ["Twirling Candy", "Cashmere"], "Early Voting": ["Gun Runner", "Amour d'Ete"], "Mystik Dan": ["Goldencents", "Ma'am"], "Seize the Grey": ["Arrogate", "Smart Shopping"], "Dornoch": ["Good Magic", "Puca"], "Golden Pal": ["Uncle Mo", "Lady Shipman"], "Tacitus": ["Tapit", "Close Hatches"], "Sir Winston": ["Awesome Again", "La Gran Bailadora"], "Lexitonian": ["Speightstown", "Riviera Romper"], "Arabian Knight": ["Uncle Mo", "Borealis Night"], "Angel of Empire": ["Classic Empire", "Armony's Angel"], "Tapit Trice": ["Tapit", "Danzatrice"], "Country Grammer": ["Tonalist", "Arabian Song"], "Charge It": ["Tapit", "I'll Take Charge"], "Dialed In": ["Mineshaft", "Miss Doolittle"], "Oxbow": ["Awesome Again", "Tizamazing"], "Midshipman": ["Unbridled's Song", "Fleet Lady"], "Take Charge Indy": ["A.P. Indy", "Take Charge Lady"], "Tale of Ekati": ["Tale of the Cat", "Silence Beauty"], "Temple City": ["Dynaformer", "Curriculum"], "Karakontie": ["Bernstein", "Sun Is Up"], "Kantharos": ["Lion Heart", "Contessa Halo"], "Known Agenda": ["Curlin", "Byrama"], "Greatest Honour": ["Tapit", "Tiffany's Honour"], "Mystic Guide": ["Ghostzapper", "Music Note"], "Promises Fulfilled": ["Shackleford", "Marquee Delivery"], "Raging Bull": ["Dark Angel", "Rosa Bonheur"], "Rock Your World": ["Candy Ride", "Charm the Maker"], "Senor Buscador": ["Mineshaft", "Rose's Desert"], "Happy Saver": ["Super Saver", "Happy Week"], "Highly Motivated": ["Into Mischief", "Strong Incentive"], "Independence Hall": ["Constitution", "Kalahari Cat"], "Instagrand": ["Into Mischief", "Assets of War"], "Gunite": ["Gun Runner", "Simple Surprise"], "Honor A. P.": ["Honor Code", "Hollywood Story"], "Army Mule": ["Friesan Fire", "Crafty Toast"], "Bravazo": ["Awesome Again", "Tiz o' Gold"], "Basin": ["Liam's Map", "Appenzell"], "By My Standards": ["Goldencents", "A Jealous Woman"], "Complexity": ["Maclean's Music", "Goldfield"], "Mo Town": ["Uncle Mo", "Grazie Mille"], "Maximus Mischief": ["Into Mischief", "Reina Maria"], "Silver State": ["Hard Spun", "Supreme"], "Speaker's Corner": ["Street Sense", "Tyburn Brook"], "Aloha West": ["Hard Spun", "Island Bound"], "Muth": ["Good Magic", "Hoppa"], "Locked": ["Gun Runner", "Luna Rosa"], "Mindframe": ["Constitution", "Walk of Stars"], "Carl Spackler": ["Lope de Vega", "Zindaya"], "Casa Creed": ["Jimmy Creed", "Achalaya"], "Jimmy Creed": ["Distorted Humor", "Hookedonthefeelin"], "Cogburn": ["Not This Time", "In a Jif"], "Dr. Schivel": ["Violence", "Lil Nugget"], "Drain the Clock": ["Maclean's Music", "Manki"], "Pappacap": ["Gun Runner", "Pappascat"], "Pinehurst": ["Twirling Candy", "Giant Win"], "Newgate": ["Into Mischief", "Majesty"], "Citizen Bull": ["Into Mischief", "No Joke"], "Chancer McPatrick": ["McKinzie", "Bernadreamy"], "Domestic Product": ["Practical Joke", "Goods and Services"], "First Mission": ["Street Sense", "Elude"], "Annapolis": ["War Front", "My Miss Sophia"], "Arabian Lion": ["Justify", "Unbound"], "Blazing Sevens": ["Good Magic", "Trophy Girl"], "Proxy": ["Tapit", "Panty Raid"], "Scalding": ["Nyquist", "Hot Water"], "Straight No Chaser": ["Speightster", "Margarita Friday"], "Idol": ["Curlin", "Marion Ravenwood"], "Modernist": ["Uncle Mo", "Symbolic Gesture"], "Nashville": ["Speightstown", "Veronique"]};
+for (let nkK of Object.keys(nkPedAdd)) if (!Zn[nkK]) Zn[nkK] = nkPedAdd[nkK];
