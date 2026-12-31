@@ -25331,6 +25331,7 @@ function nkCardView({ st: e, race: a }) {
 function nkPressure(e, a, n) {
   let t = (a.rhype ?? 0) * 0.55 + (n.grade === "G1" ? 22 : n.grade === "G2" ? 9 : n.grade === "G3" ? 4 : 0);
   if (a.owner === "player") t += Math.min(16, nkLegacy(e, a, n).length * 8) + ((e.press?.promises || []).some((r) => r.status === "open" && r.horseId === a.id && r.target === n.name) ? 12 : 0);
+  if (a.owner === "player" && n.grade === "G1" && nkBehind(e)) t += 8;
   return Math.max(0, Math.min(100, Math.round(t)));
 }
 function nkPressWord(e) { return e >= 65 ? "crushing" : e >= 45 ? "heavy" : e >= 25 ? "building" : "quiet"; }
@@ -25381,6 +25382,12 @@ function nkRollAdd(e, a) {
       let h = Math.max(0, ...Object.entries(m).filter(([y]) => y !== t.jockey).map(([, y]) => y));
       if (u >= 3 && n.grade === "G1" && !/local rider/i.test(t.jockey)) nkSaga(e, "\uD83C\uDFC7", `${t.jockey} wins the ${i} for the ${["", "", "", "third", "fourth", "fifth", "sixth", "seventh"][u] || u + "th"} time${u > h ? ", more than any other rider on record" : u === h ? ", level with the record" : ""}.`);
     }
+    if (n.grade === "G1") {
+      let u = (e.recs = e.recs || {}), m = (u[i] = u[i] || {}), h = g$(a.runners[1]?.margin || ""), y = e.year - r.born;
+      if (h > 0 && (!m.m || h > m.m[0])) { if (m.m && l.length >= 3 && h >= 4) nkSaga(e, "\uD83D\uDCCF", `${r.name} wins the ${i} by ${nkMargin(a.runners[1].margin)}, the widest margin on record (${m.m[1]}, ${m.m[2]}, held it before).`); m.m = [h, r.name, e.year, a.runners[1].margin]; }
+      if (!m.o || y > m.o[0]) { if (m.o && l.length >= 3 && y >= 6) nkSaga(e, "\uD83D\uDC74", `At ${y}, ${r.name} is the oldest winner of the ${i} on record.`); m.o = [y, r.name, e.year]; }
+      if (t.ours && !l.some((f) => f[0] === e.year)) nkReignWin(e, r, i, l);
+    }
     if (!l.some((u) => u[0] === e.year)) l.push([e.year, r.name, r.sire, r.dam, t.jockey || "", e.people[r.trainer]?.name || "", t.ours ? 1 : 0, r.damsire || ""]);
   } catch (n) {}
 }
@@ -25399,6 +25406,7 @@ function nkPastWinners({ st: e, race: a }) {
       ] }, r[0])) }),
     ] }),
     t > 0 && p("div", { className: "small muted", children: ["Your colours have won ", t, " of the last ", n.length, "."] }),
+    (() => { let r = e.recs?.[nkRace(a.name)]; return r && (r.m || r.o) ? p("div", { className: "small muted", children: [r.m ? `Widest margin on record: ${nkMargin(r.m[3])} (${r.m[1]}, ${r.m[2]}). ` : "", r.o ? `Oldest winner on record: ${r.o[1]}, aged ${r.o[0]} (${r.o[2]}).` : ""] }) : null; })(),
   ] });
 }
 // year-by-year history of the racing world: award winners and the big races
@@ -25431,6 +25439,11 @@ function nkHistory({ st: e, back: a }) {
     d("p", { className: "small muted", children: "Records begin with the horses still on file when this page was first opened, and every Group 1 from then on." }),
     d("h3", { children: "Hall of Fame" }),
     (e.hall || []).length ? [...e.hall].reverse().map((s, l) => p("div", { className: "formrow", children: [p("span", { children: [s.k === "horse" ? "\uD83D\uDC0E " : "\uD83C\uDFA9 ", s.t] }), d("span", { className: "muted small", children: s.y })] }, l)) : d("p", { className: "muted small", children: "One horse and one rider or trainer are elected at the end of each year, once they have retired." }),
+    (e.nkDyn || []).length > 0 && p(ee, { children: [d("h3", { children: "The dynasty" }), [...e.nkDyn, nkReign(e)].map((s, l) => p("div", { className: "formrow", children: [p("span", { children: [d("b", { children: s.n || e.player.name }), " ", p("span", { className: "muted", children: [s.from, "–", s.to || "now"] })] }), p("span", { className: "small", children: [nkReignSum(s), " Group 1 wins"] })] }, l))] }),
+    (() => {
+      let s = Object.entries(e.lines || {}).map(([l, c]) => [l, c[e.year] || c[e.year - 1] || 0, Object.entries(c).sort((u, m) => m[1] - u[1])[0]]).sort((l, c) => c[1] - l[1] || c[2][1] - l[2][1]).slice(0, 8);
+      return s.length > 0 && p(ee, { children: [d("h3", { children: "Sire lines" }), p("table", { className: "nk", children: [d("thead", { children: p("tr", { children: [d("th", { children: "Male line of" }), d("th", { children: "Latest season" }), d("th", { children: "Best season" })] }) }), d("tbody", { children: s.map(([l, c, u]) => p("tr", { children: [d("td", { children: d("b", { children: l }) }), d("td", { children: c ? `${c} G1 winner${c === 1 ? "" : "s"}` : "none" }), p("td", { className: "small", children: [u[1], " in ", u[0]] })] }, l)) })] }), d("p", { className: "small muted", children: "Group 1 winners descending from each stallion through the male line, grandsire and beyond." })] });
+    })(),
     d("h3", { children: "Rivalries" }),
     (() => {
       let s = Object.entries(e.h2h || {}).filter(([, l]) => l[0] + l[1] >= 3).sort((l, c) => c[1][0] + c[1][1] - (l[1][0] + l[1][1])).slice(0, 12);
@@ -26994,7 +27007,7 @@ function rd(e, a, n) {
     [i, s] = qD[e.circuit] ?? [0, 0],
     l = n ? Math.round((Math.max(0, e.funds - s) * i) / 1000) * 1000 : 0;
   if (l) ((e.funds -= l), e.ledger.push({ week: e.year * 52 + e.week, text: "Estate / inheritance tax", amount: -l }));
-  ((e.player.name = t.name),
+  ((nkReignEnd(e), (e.player.name = t.name)),
     (e.player.first = t.name.split(" ")[0]),
     (e.player.last = t.name.split(" ").slice(1).join(" ") || e.player.last),
     (e.player.age = t.born ? e.year - t.born : 28),
@@ -27546,6 +27559,153 @@ function ZR(e) {
     e.races.find((n) => n.circuit === e.circuit && n.grade === "G1" && /Derby/.test(n.name))
   );
 }
+// ============ people remember ============
+function nkMemo(e, a) {
+  let n = (e.memo = e.memo || []);
+  if (n.some((t) => t.k === a.k && t.hid === a.hid && (t.pid || t.oid) === (a.pid || a.oid))) return;
+  (n.push({ y: e.year, w: e.week, ...a }), n.length > 120 && n.splice(0, n.length - 120));
+}
+function nkMemoRace(e, a) {
+  try {
+    if (!/^G[123]$/.test(a.race.grade)) return;
+    let n = a.runners[0], t = a.runners.filter((s) => s.ours), r = e.horses[n?.horseId], o = e.memo || [], i = nkRace(a.race.name);
+    if (!n || !r) return;
+    let s = t.slice().sort((l, c) => l.pos - c.pos)[0];
+    if (!n.ours) {
+      let l = s && o.find((c) => c.k === "jocked" && c.n === n.jockey && c.last !== e.year);
+      if (l) {
+        l.last = e.year;
+        nkSaga(e, "\uD83C\uDFC7", `${n.jockey}, taken off ${l.h} by you in ${l.y}, rides ${n.name} to beat your ${s.name} in the ${i}. He tips his cap to your box on the way back in.`);
+        e.nkIvQ = `${n.jockey} rode the winner. You took him off ${l.h} in ${l.y}. Do you regret that now?`;
+      }
+      let c = s && o.find((u) => u.k === "outbid" && u.oid === r.owner && u.last !== e.year);
+      if (c && !l) {
+        c.last = e.year;
+        let u = e.horses[c.hid]?.name || "a sales topper";
+        nkSaga(e, "\uD83D\uDD28", `${c.n}, outbid by you for ${u} in ${c.y}, gets one back: ${n.name} beats your ${s.name} in the ${i}.`);
+        e.nkIvQ = `${c.n} has not forgotten the day you outbid them for ${u}. Does losing to them sting more?`;
+      }
+      if (r.exMine && (a.race.grade === "G1" || !r.nkGot)) {
+        r.nkGot = 1;
+        nkSaga(e, "\uD83D\uDCB8", `${n.name}, once yours and sold, wins the ${i}${s ? ` and beats your ${s.name}` : ""}. The one that got away.`);
+        if (s) e.nkIvQ = `${n.name} used to be yours. How does it feel to watch ${/Filly|Mare/.test(r.sex) ? "her" : "him"} win this for somebody else?`;
+      }
+    } else {
+      let l = o.find((c) => c.k === "outbid" && c.hid === r.id && !c.done);
+      if (l) { l.done = 1; nkSaga(e, "\uD83D\uDD28", `${r.name} wins the ${i}. ${l.n}, the underbidder in ${l.y}, can only watch.`); }
+    }
+  } catch (n) {}
+}
+function nkMemoOf(e, a) { return (e.memo || []).filter((n) => n.n === a).map((n) => n.k === "jocked" ? `You took ${n.h} away in ${n.y}, and that has not been forgotten.` : n.k === "outbid" ? `You outbid them for ${e.horses[n.hid]?.name || "a lot"} in ${n.y}.` : ""); }
+
+// ============ the dynasty: each head of the stable and their record ============
+function nkReign(e) {
+  let a = e.reign;
+  if (!a) {
+    a = e.reign = { n: e.player.name, from: Math.min(e.year, e.plots?.find((n) => n.kind === "rookie")?.chapters?.[0]?.y ?? e.year, ...Object.values(e.roll || {}).flatMap((n) => n.filter((t) => t[6]).map((t) => t[0]))), g1: {} };
+    for (let n of Object.values(e.roll || {})) for (let t of n) if (t[6] && t[0] >= a.from) a.g1[t[0]] = (a.g1[t[0]] || 0) + 1;
+  }
+  if (!a.n) a.n = e.player.name;
+  return a;
+}
+function nkReignEnd(e) {
+  try { let a = nkReign(e); ((a.n = e.player.name), (a.to = e.year), (e.nkDyn = e.nkDyn || []).push(a), (e.reign = { n: "", from: e.year, g1: {} })); } catch (a) {}
+}
+function nkReignSum(e, a) { return Object.entries(e.g1 || {}).filter(([n]) => a == null || +n < a).reduce((n, [, t]) => n + t, 0); }
+function nkReignWin(e, a, n, t) {
+  let r = nkReign(e), o = (e.nkDyn || []).slice(-1)[0], i = nkReignSum(r) === 0;
+  r.g1[e.year] = (r.g1[e.year] || 0) + 1;
+  if (!o) return;
+  if (i) {
+    let s = Math.min(...Object.keys(o.g1 || {}).map(Number));
+    nkSaga(e, "\uD83D\uDC51", `${a.name} gives ${e.player.name} a first Group 1 as head of the stable, in season ${e.year - r.from + 1}.${isFinite(s) ? ` ${o.n} got there in season ${s - o.from + 1}.` : ` ${o.n} never won one.`}`);
+  }
+  let s = t.filter((l) => l[6] && l[0] < r.from).slice(-1)[0];
+  if (s) {
+    nkSaga(e, "\uD83D\uDC51", `${e.player.name} wins the ${n}, the race ${o.n} won with ${s[1]} in ${s[0]}.`);
+    e.nkIvQ = `${o.n} won this race with ${s[1]} in ${s[0]}. Is this one for the family?`;
+  }
+}
+function nkReignYear(e) {
+  let a = nkReign(e), n = (e.nkDyn || []).slice(-1)[0], t = e.year - a.from + 1;
+  if (!n || t > 12 || t < 1) return;
+  let r = nkReignSum(a), o = nkReignSum(n, n.from + t);
+  nkSaga(e, "\uD83D\uDC51", `${t} season${t === 1 ? "" : "s"} in charge: ${e.player.name} has ${r} Group 1 win${r === 1 ? "" : "s"}. At the same point ${n.n} had ${o}.${r < o ? " The papers have noticed." : r > o ? " The heir is ahead of the old master." : ""}`);
+}
+function nkBehind(e) { let a = e.reign, n = (e.nkDyn || []).slice(-1)[0]; if (!a || !n) return !1; let t = e.year - a.from + 1; return t <= 12 && nkReignSum(a) < nkReignSum(n, n.from + t); }
+
+// ============ sire lines: who is rising, who is dying out ============
+function nkLineOf(e, a) { let n = [], t = a; for (let r = 0; r < 4 && t && t !== "Unknown"; r++) { n.push(t); t = at(e, t).sire; } return n; }
+function nkLinesYear(e) {
+  try {
+    let a = {};
+    for (let i of Object.values(nkRollOf(e))) for (let s of i) if (s[2] && s[0] >= e.year - 12) for (let l of nkLineOf(e, s[2]).slice(1)) ((a[l] = a[l] || {})[s[0]] = (a[l][s[0]] || 0) + 1);
+    for (let i of Object.keys(a)) if (Math.max(...Object.values(a[i])) < 2) delete a[i];
+    e.lines = a;
+    let nkFirst0 = !e.linesF, n = (e.linesF = e.linesF || {}), t = 0, r = Object.values(e.stallions || {}).filter((i) => !i.dead && !i.retired && i.name), o = (i) => r.filter((s) => nkLineOf(e, s.name).slice(1).includes(i)), nkFirst = nkFirst0, nkOne = 0;
+    for (let [i, s] of Object.entries(a).sort((l, c) => (c[1][e.year] || 0) - (l[1][e.year] || 0))) {
+      if (t >= 3) break;
+      let l = s[e.year] || 0, c = Math.max(0, ...Object.entries(s).filter(([u]) => +u < e.year).map(([, u]) => u)), u = Object.entries(s).sort((m, h) => h[1] - m[1])[0];
+      if (l >= 3 && l > c && c > 0) (t++, nkSaga(e, "\uD83C\uDF33", `The ${i} sire line is on the rise: ${l} Group 1 winners this year come down from him in the male line, its best season on record.`));
+      else if (!l && !s[e.year - 1] && s[e.year - 2] && c >= 3) (t++, nkSaga(e, "\uD83C\uDF42", `The ${i} sire line, which had ${u[1]} Group 1 winners in ${u[0]}, has now gone two seasons without one.`));
+    }
+    for (let [i, s] of Object.entries(a)) {
+      if (t >= 4 || Math.max(...Object.values(s)) < 3 || !r.length) continue;
+      let l = o(i);
+      if (l.length === 1 && !n[i]) ((n[i] = 1), !nkFirst && !nkOne++ && nkSaga(e, "\uD83C\uDF42", `${l[0].name} is now the only stallion left at stud from the ${i} sire line.`));
+      else if (!l.length && (n[i] || 0) < 2) { let c = n[i] === 1; n[i] = 2; if (c) (t++, nkSaga(e, "\uD83E\uDEA6", `No stallion from the ${i} sire line stands at stud any more. The line has died out.`)); }
+    }
+  } catch (a) {}
+}
+
+// ============ the sale ring ============
+function nkRoom(e, a, n, t, r) {
+  let o = new H((e.seed + n.lot * 613 + a.opens * 17) >>> 0), i = { GB: "GBIRE", IRE: "GBIRE" }[a.circuit] || a.circuit,
+    s = Object.values(e.owners).filter((u) => (u.region || "USA") === i && u.id !== r?.owner.id && u.name && u.id !== "player"),
+    l = ["an agent on the phone", "a pinhooking syndicate", "an online bidder", "a buying team from Japan", "a trainer buying on spec", "a first-time owner"], c = [];
+  if (r) c.push({ name: r.owner.name, id: r.owner.id, limit: t, grudge: !!r.owner.grudge });
+  let u = 3 + Math.floor(o.next() * 2) - (r ? 1 : 0);
+  for (let m = 0; m < u; m++) {
+    let h = s.length && o.chance(0.6) ? s.splice(Math.floor(o.next() * s.length), 1)[0] : null, y = h ? null : l.splice(Math.floor(o.next() * l.length), 1)[0];
+    c.push({ name: h ? h.name : y, id: h?.id, limit: !c.length ? t : Math.round((t * (0.4 + o.next() * 0.52)) / 5000) * 5000 });
+  }
+  return c.sort((m, h) => h.limit - m.limit);
+}
+function nkCatalogue({ st: e, sale: a, L: n, close: t }) {
+  let r = n.horse, o = at(e, r.sire), i = at(e, r.dam, 1, { sire: r.damsire }), s = Bn(e, r), l = jg(e, r.sire),
+    c = Object.values(e.horses).filter((h) => h.dam === r.dam && h.id !== r.id && h.damsire === r.damsire).sort((h, y) => h.born - y.born),
+    u = [], m = nkRollOf(e);
+  for (let [h, y] of Object.entries(m)) for (let f of y) { if (f[2] === r.sire && u.length < 40) u.push([0, f[1], h, f[0]]); if (f[3] === r.dam && f[7] === r.damsire) u.push([1, f[1], h, f[0]]); if (f[1] === r.dam) u.push([2, f[1], h, f[0]]); }
+  let h = u.filter((y) => y[0] === 0).slice(-4), y = u.filter((f) => f[0] === 1), f = u.filter((g) => g[0] === 2);
+  return d(xt, { title: `Lot ${n.lot}`, close: t, children: p("div", { children: [
+    p("div", { className: "muted small", children: [a.name, " · ", a.kind] }),
+    p("h3", { children: [Ct(r, e.year), " by ", r.sire, " out of ", r.dam] }),
+    p("table", { className: "nkp", children: d("tbody", { children: [
+      p("tr", { className: "s", children: [d("th", { children: "Sire" }), p("td", { children: [d("b", { children: r.sire }), o.sire ? ` (${o.sire} × ${o.dam})` : ""] })] }),
+      p("tr", { className: "d", children: [d("th", { children: "Dam" }), p("td", { children: [d("b", { children: r.dam }), ` (${r.damsire}${i.dam ? ` × ${i.dam}` : ""})`] })] }),
+      p("tr", { children: [d("th", { children: "Consignor" }), d("td", { children: s?.name || "Private vendor" })] }),
+      r.breeze && p("tr", { children: [d("th", { children: "Breeze" }), p("td", { children: [r.breeze, "s for the furlong"] })] }),
+      p("tr", { children: [d("th", { children: "Vet" }), d("td", { children: n.vet })] }),
+      p("tr", { children: [d("th", { children: "Estimate" }), d("td", { children: L(n.reserve) })] }),
+      r.nick && p("tr", { children: [d("th", { children: "Cross" }), p("td", { children: [r.nick, " nick"] })] }),
+    ] }) }),
+    d("div", { className: "feedhdr", children: "The sire" }),
+    d("div", { className: "small", children: l.text }),
+    h.length > 0 && p("div", { className: "small muted", children: ["Group 1 winners on file: ", h.map((g) => `${g[1]} (${g[2]}, ${g[3]})`).join("; "), "."] }),
+    d("div", { className: "feedhdr", children: "1st dam" }),
+    p("div", { className: "small", children: [d("b", { children: r.dam }), ", by ", r.damsire, f.length ? `. Won the ${f.map((g) => `${g[2]} (${g[3]})`).slice(0, 3).join(", ")}.` : et(e).get(r.dam)?.damsire === r.damsire && et(e).get(r.dam)?.sex !== "Colt" ? `. ${Cf(et(e).get(r.dam)) || "Unraced"}.` : "."] }),
+    c.length ? c.map((g) => p("div", { className: "formrow", children: [p("span", { children: [d("b", { children: g.name }), " ", p("span", { className: "muted", children: [g.born, ", by ", g.sire] })] }), d("span", { className: "small", children: g.record?.length || g.bgStarts ? Cf(g) : e.year - g.born <= 2 ? "unraced" : "unplaced" })] }, g.id))
+      : d("div", { className: "small muted", children: "Her first foal on file." }),
+    y.length > 0 && p("div", { className: "small", children: ["Dam of Group 1 winner", y.length > 1 ? "s" : "", ": ", y.map((g) => `${g[1]} (${g[2]}, ${g[3]})`).join("; "), "."] }),
+    p("div", { className: "small muted", style: { marginTop: 8 }, children: ["Agent: ", n.agent] }),
+  ] }) });
+}
+function nkRingStory(e, a, n, t, r) {
+  let o = new H((e.seed + n.id.length * 71 + a.opens * 13 + t) >>> 0), i = { GB: "GBIRE", IRE: "GBIRE" }[a.circuit] || a.circuit,
+    s = Object.values(e.owners).filter((l) => (l.region || "USA") === i && l.name && l.id !== r), l = s.length ? o.pick(s).name : "an agent on the phone";
+  return l;
+}
+
 // more storylines on the same rails: unbeaten runs, Triple Crown and Tiara bids, family quests
 function nkPlots(e, a, n) {
   let t = a.race, r = (o) => +(String(o || "").match(/(\d{4})/)?.[1] || 0);
@@ -27592,6 +27752,7 @@ function nkPlotsWeekly(e) {
 // questions that remember what came before
 function nkCallback(e, a, n, t, r) {
   let o = a.race, i = (l) => +(String(l || "").match(/(\d{4})/)?.[1] || 0), s = [];
+  if (e.nkIvQ) return [e.nkIvQ];
   let l = vn(e).find((h) => h.kind === "unbeaten" && h.horseId === t.id), c = ld(e).find((h) => h.kind === "unbeaten" && h.horseId === t.id && h.closedWeek === es(e));
   if (r && l && (l.n || 0) >= 4) s.push(`That's ${l.n} from ${l.n}. Is there a horse alive who can beat ${t.name}?`);
   if (!r && c) s.push(`The unbeaten record is gone after ${c.n || "all those"} wins. How hard is that to take?`);
@@ -29103,7 +29264,7 @@ function ns(e, a, n, t, r) {
     {
       let f = od(e, a, o);
       if (f && !a.foreign && r >= o.reserve * 0.8 && !(Ma(e).find((g) => g.id === Do(e))?.kind === "alias" && !Ma(e).find((g) => g.id === Do(e))?.exposed))
-        (Co(e, r >= 1e6 ? 4 : 2, f.owner.id, r >= 1e6 ? 15 : 8, B), B(e, "\uD83D\uDD28", `You outbid ${f.owner.name} for lot ${n}. They won't forget it.`));
+        (Co(e, r >= 1e6 ? 4 : 2, f.owner.id, r >= 1e6 ? 15 : 8, B), B(e, "\uD83D\uDD28", `You outbid ${f.owner.name} for lot ${n}. They won't forget it.`), nkMemo(e, { k: "outbid", oid: f.owner.id, n: f.owner.name, hid: o.horse.id }));
     }
     return ((o.result = `${Ma(e).find((f) => f.id === Do(e))?.name || "Yours"} · ${L(r)}`), `\uD83D\uDD28 ${EN(r)}SOLD to you for ${L(r)}!${a.importFee ? ` (+${L(a.importFee)} import)` : ""}${y}`);
   }
@@ -29376,7 +29537,7 @@ function D4(e) {
     let m = new Set();
     e._raceId = o.id;
     let h = pR(e, o, c, u, n, (y) => vG(e, y, n, m));
-    if ((nkWeekly(e), nkPeopleInit(e), nkPeopleRace(e, h), nkH2HAdd(e, h), nkRollAdd(e, h), KA(e, h), L4(e, h, c, n), e6(e, o, h, n), YA(e, h, B), qR(e, h, B), XR(e, h, B), rN(e, h), pN(e, h, (y, f) => ue(e, y, f)), h.ours)) {
+    if (((e.nkIvQ = void 0), nkWeekly(e), nkPeopleInit(e), nkPeopleRace(e, h), nkH2HAdd(e, h), nkRollAdd(e, h), KA(e, h), L4(e, h, c, n), e6(e, o, h, n), YA(e, h, B), qR(e, h, B), XR(e, h, B), rN(e, h), pN(e, h, (y, f) => ue(e, y, f)), h.ours)) {
       if (h.runners[0].ours) {
         let f = o.grade === "G1" ? 10 : /G[23]/.test(o.grade) ? 4 : /Listed|Stakes/.test(o.grade) ? 1.5 : 0.3;
         if (f) {
@@ -29384,7 +29545,7 @@ function D4(e) {
           Co(e, f, void 0, 0, B);
         }
       }
-      (jN(e, h, B), TN(e, h, B), e5(e, h, B), nkPlots(e, h, B), n5(e, h, n), BN(e, h, B), Tb(e, B));
+      (jN(e, h, B), TN(e, h, B), e5(e, h, B), nkPlots(e, h, B), nkMemoRace(e, h), n5(e, h, n), BN(e, h, B), Tb(e, B));
     }
     (vC(e, h, B), QN(e, h, B), RR(e, h, B), SG(e, h, n, B), wG(e, h), nG(e, h, n, B));
     for (let y of e._broke || []) B(e, "\uD83D\uDC94", y);
@@ -30082,13 +30243,22 @@ function R1(e, a) {
   }
   return n.random(t);
 }
-function M1(e, a, n) {
+function M1(e, a, n, nkMode = 0) {
   let t = Al[a.kind],
     r = e.horses[n];
   if (!r || r.owner !== "player" || r.record.length || t == null || te(r, e.year) !== t) return "Only unraced horses of the right age can be consigned here (foals, yearlings or 2-year-olds).";
   if (a.foreign) return "Consign at a sale in your own country.";
   if (a.kind === "2yo in training") r.breeze = kN(r, new H((e.seed + n.length * 31) >>> 0));
-  let o = KR(e, r, a) * (1 - (r.partners || 0)),
+  let nkEst = KR(e, r, a), nkRng = new H((e.seed + n.length * 53 + a.opens * 7 + e.year) >>> 0),
+    nkBid = Math.max(5000, Math.round((nkEst * R(Math.exp(nkRng.gauss(0, 0.22)), 0.6, 1.7)) / 5000) * 5000),
+    nkRes = nkMode === 2 ? Math.round((nkEst * 1.2) / 5000) * 5000 : nkMode === 1 ? Math.round((nkEst * 0.85) / 5000) * 5000 : 0;
+  if (nkBid < nkRes) {
+    let nkFee = Math.round(nkRes * 0.025);
+    ((a.rna = [...(a.rna || []), n]), (e.funds -= nkFee), ue(e, `Buy-back fee: ${r.name} (${a.name})`, -nkFee), (r.rna = e.year));
+    B(e, "\uD83D\uDD28", `${r.name} did not make the reserve at ${a.name}: bidding stopped at ${L(nkBid)}. Bought back.`);
+    return `\uD83D\uDD28 Bidding stalled at ${L(nkBid)}, short of your reserve of ${L(nkRes)}. ${r.name} comes home. Buy-back fee ${L(nkFee)}.`;
+  }
+  let o = nkBid * (r.rna === e.year ? 0.9 : 1) * (1 - (r.partners || 0)),
     i = new H((e.seed + o) >>> 0),
     s = i.chance(0.75) ? Z(e) : i.pick(["USA", "GBIRE", "FR", "JPN", "HK", "AUS", "GULF"]);
   ((r.exMine = !0), (r.owner = jo(e, i, "o", s)), (r.trainer = jo(e, i, "t", s)), (r.base = s), (r.auto = !1), (e.plans = e.plans.filter((c) => c.horseId !== n)));
@@ -30104,7 +30274,7 @@ function M1(e, a, n) {
     if ((B(e, c > 0 ? "\uD83D\uDCB9" : "\uD83D\uDCC9", `Pinhook ${c > 0 ? "profit" : "loss"} on ${r.name}: bought ${L(r.price)}, sold ${L(o)}.`), c > 0))
       ne(e, "pinhook", "\uD83D\uDCB9", `First pinhook profit: ${r.name} (+${L(c)}).`);
   }
-  return `\uD83D\uDD28 Sold for ${L(o)} to ${e.owners[r.owner]?.name}. You receive ${L(l)} after commission.`;
+  return `\uD83D\uDD28 ${o > nkEst * 1.2 ? "Two buyers locked horns. " : o < nkEst * 0.8 ? "The ring was quiet. " : ""}Sold for ${L(o)} to ${e.owners[r.owner]?.name}${nkRingStory(e, a, r, o, r.owner) !== e.owners[r.owner]?.name ? `, with ${nkRingStory(e, a, r, o, r.owner)} the underbidder` : ""}. You receive ${L(l)} after commission.`;
 }
 function T1(e, a) {
   let n = new H((e.seed + e.week * 31 + (e.offers?.find((o) => o.id === a)?.haggles || 0) * 977 + a.length) >>> 0),
@@ -30565,7 +30735,7 @@ function O1(e, a, n) {
     if (!i.chance(u)) return (pe(e, n, -1), `${o?.name} turns down the ride (${Math.round(u * 100)}% chance). ${s < 45 ? "They don't owe you anything." : "Already committed elsewhere."}`);
   }
   let r = t.jockey;
-  if (((t.jockey = n || void 0), r && r !== n)) pe(e, r, -3);
+  if (((t.jockey = n || void 0), r && r !== n)) (pe(e, r, -3), t.record?.some((nkW) => nkW.pos === 1) && e.people[r] && nkMemo(e, { k: "jocked", pid: r, n: e.people[r].name, h: t.name, hid: t.id }));
   if (n) pe(e, n, 1);
   return null;
 }
@@ -31716,6 +31886,7 @@ function g6({ st: e, pk: a, commit: n, close: t }) {
               I && p("tr", { children: [d("th", { children: "Best horse" }), d("td", { children: d("b", { children: I }) })] }),
             ] }) }),
             D && d("div", { className: "small", children: D }),
+            nkMemoOf(e, A.name).filter(Boolean).map((nkX, nkI) => d("div", { className: "small neg", children: nkX }, nkI)),
             d("div", { className: "small muted", children: "A bigger reputation means a small edge in tight finishes, slower decline with age, and more reason to keep going. Career figures count from the records on file." }),
           ] });
         })(),
@@ -32258,7 +32429,7 @@ function k6({ onStart: e }) {
     className: "title",
     children: [
       d("h1", { children: "\uD83C\uDFC7 Racing Dynasty" }),
-      p("p", { className: "muted", children: ["v0.8 · build ", "31Dec-nk8"] }),
+      p("p", { className: "muted", children: ["v0.8 · build ", "31Dec-nk9"] }),
       Array.from({ length: B0 }, (c, u) => u + 1).map((c) => {
         let u = _l(c);
         return p(
@@ -35239,24 +35410,27 @@ function q6({ st: e, name: a, male: n, pick: t }) {
     o = uu(e, r.sire?.name, r.dam?.name),
     i = new Set(o.dup.map((c) => c.name)),
     s = [],
-    l = (c, u, m) => {
+    nkRec = (c) => !!(Zn[c] || et(e).get(c) || e.annals?.[c]),
+    nkAny = !1,
+    l = (c, u, m, nkI) => {
       if (!c || u > 5) return;
-      let h = 2 ** (5 - u);
-      (s.push({ n: c, g: u, row: m, span: h }), l(c.sire, u + 1, m), l(c.dam, u + 1, m + h / 2));
+      let h = 2 ** (5 - u), nkN = nkI || !nkRec(c.name);
+      if (nkI) nkAny = !0;
+      (s.push({ n: c, g: u, row: m, span: h, inv: nkI }), l(c.sire, u + 1, m, nkN), l(c.dam, u + 1, m + h / 2, nkN));
     };
   return (
-    l(r.sire, 1, 0),
-    l(r.dam, 1, 16),
-    d("div", {
+    l(r.sire, 1, 0, !nkRec(a)),
+    l(r.dam, 1, 16, !nkRec(a)),
+    p("div", {
       style: { overflowX: "auto", margin: "6px -6px" },
-      children: d("div", {
+      children: [d("div", {
         className: "ped",
-        children: s.map(({ n: c, g: u, row: m, span: h }, y) =>
+        children: s.map(({ n: c, g: u, row: m, span: h, inv: nkI }, y) =>
           d(
             "button",
             {
               onClick: () => c.name && c.name !== "Unknown" && t(c.name, c.male),
-              className: (c.male ? "m" : "f") + " g" + u + (i.has(c.name) ? " dup" : "") + (c.bt ? " bt" : "") + (c.bt === "G1" ? " btg1" : ""),
+              className: (c.male ? "m" : "f") + " g" + u + (i.has(c.name) ? " dup" : "") + (c.bt ? " bt" : "") + (c.bt === "G1" ? " btg1" : "") + (nkI ? " inv" : ""),
               style: { gridColumn: u, gridRow: `${m + 1} / span ${h}` },
               children: d("span", {
                 children: c.name,
@@ -35265,7 +35439,7 @@ function q6({ st: e, name: a, male: n, pick: t }) {
             y,
           ),
         ),
-      }),
+      }), nkAny && d("div", { className: "small muted", style: { margin: "4px 6px" }, children: "Names in italics are not in the stud book on file. The game filled them in." })],
     })
   );
 }
@@ -40947,6 +41121,7 @@ function g3({ st: e, commit: a }) {
 function VO({ st: e, commit: a, back: n }) {
   let [t, r] = O(e.sales?.[0]?.id ?? null),
     [o, i] = O(null),
+    [nkCat, nkSetCat] = O(null),
     s = e.sales?.find((c) => c.id === t);
   if (!e.sales?.length || !s)
     return p("div", {
@@ -41015,18 +41190,11 @@ function VO({ st: e, commit: a, back: n }) {
                   {
                     className: "row",
                     children: [
-                      p("span", { className: "grow", children: [c.name, " ", p("span", { className: "muted", children: [c.sex, " by ", c.sire] })] }),
-                      d("button", {
-                        onClick: () =>
-                          ae(
-                            `Send ${c.name} through the ring? Sold to the highest bidder; 5% commission.`,
-                            () => {
-                              (W(M1(e, s, c.id)), a(e));
-                            },
-                            "Consign",
-                          ),
-                        children: "Sell",
-                      }),
+                      p("span", { className: "grow", style: { flexBasis: "100%" }, children: [c.name, " ", p("span", { className: "muted", children: [c.sex, " by ", c.sire] })] }),
+                      (s.rna || []).includes(c.id)
+                        ? d("span", { className: "small muted", children: "Bought back" })
+                        : [["No reserve", 0, "She or he sells to the highest bidder, whatever the price."], ["Fair reserve", 1, "Sells only if the bidding reaches a sensible price. If not, you buy back and pay a small fee."], ["High reserve", 2, "Sells only if two buyers really want this one. Often comes home unsold, and you pay the fee."]].map(([u, m, h]) =>
+                            d("button", { className: "small" + (m === 1 ? "" : " ghost"), onClick: () => ae(`Send ${c.name} through the ring with ${u.toLowerCase()}? ${h} Commission is 5% of a sale.`, () => { (W(M1(e, s, c.id, m)), a(e)); }, "Consign"), children: u }, u)),
                     ],
                   },
                   c.id,
@@ -41069,6 +41237,7 @@ function VO({ st: e, commit: a, back: n }) {
                       className: "row",
                       children: [
                         d("button", { className: "primary", onClick: () => i(c.lot), children: "Enter the ring" }),
+                        d("button", { onClick: () => nkSetCat(c.lot), children: "Catalogue page" }),
                         d("button", {
                           onClick: () =>
                             tr(`Lot ${c.lot}: your agent's maximum bid in dollars`, String(Math.round((c.reserve * 1.3) / 5000) * 5000), (u) => {
@@ -41085,6 +41254,7 @@ function VO({ st: e, commit: a, back: n }) {
           c.lot,
         ),
       ),
+      nkCat != null && s.lots.find((c) => c.lot === nkCat) && d(nkCatalogue, { st: e, sale: s, L: s.lots.find((c) => c.lot === nkCat), close: () => nkSetCat(null) }),
       l &&
         d(QO, {
           st: e,
@@ -41101,6 +41271,9 @@ function VO({ st: e, commit: a, back: n }) {
 function QO({ st: e, sale: a, L: n, close: t }) {
   let r = ia(() => od(e, a, n), [n.lot]),
     o = ia(() => Fl(e, a, n), [n.lot]),
+    nkR = ia(() => nkRoom(e, a, n, Fl(e, a, n), od(e, a, n)), [n.lot]),
+    nkOut = Hn(new Set()),
+    nkLast = Hn(null),
     [i, s] = O(Math.max(5000, Math.round((n.reserve * 0.3) / 5000) * 5000)),
     [l, c] = O(null),
     [u, m] = O(4),
@@ -41122,13 +41295,17 @@ function QO({ st: e, sale: a, L: n, close: t }) {
         if ((T++, !S.current && T % 4)) return;
         let { price: I, high: x, count: E } = w.current,
           Y = x ? I + k0(I) : I;
+        for (let nkB of nkR) if ((nkB.limit < Y || Y > (b.current ?? o)) && !nkOut.current.has(nkB.name) && x) (nkOut.current.add(nkB.name), C(`${nkB.name[0].toUpperCase()}${nkB.name.slice(1)} ${["shakes their head", "walks away from the ring", "is out", "puts the catalogue down"][nkOut.current.size % 4]}.`));
         if (x !== "room" && Y <= (b.current ?? o) && Math.random() < 0.85) {
-          (s(Y), c("room"), m(4), C(r ? `${L(Y)}: ${r.owner.name}${r.owner.grudge ? " (out to beat you)" : ""} bids!` : `${L(Y)} in the back of the pavilion!`));
+          let nkC = nkR.filter((nkB) => nkB.limit >= Y), nkB = nkC[Math.floor(Math.random() * nkC.length)] || nkR[0];
+          nkLast.current = nkB;
+          (s(Y), c("room"), m(4), C(`${L(Y)}: ${nkB.name}${nkB.grudge ? " (out to beat you)" : ""} bids!`));
           return;
         }
         if (E <= 1) {
           ((f.current = !0), clearInterval(D));
           let Q = x === "you" ? ns(e, a, n.lot, !0, I) : ns(e, a, n.lot, !1, x === "room" ? I : 0);
+          if (x === "you" && /to you/.test(Q || "") && nkLast.current?.id && nkLast.current.id !== r?.owner.id) (nkMemo(e, { k: "outbid", oid: nkLast.current.id, n: nkLast.current.name, hid: n.horse.id }), (Q += ` ${nkLast.current.name} was the underbidder.`));
           (x && e.settings?.sound && os.hammer(), C(x ? `SOLD! ${L(I)}.` : "No bid. Passed out."), setTimeout(() => t(Q), 900));
           return;
         }
@@ -41158,6 +41335,7 @@ function QO({ st: e, sale: a, L: n, close: t }) {
         d("div", { className: "bigprice", children: L(i) }),
         d("div", { className: "who " + (l === "you" ? "pos" : ""), children: l === "you" ? "\uD83D\uDE4B Your bid" : l === "room" ? "\uD83D\uDC65 Bid in the room" : "Waiting for an opening bid" }),
         p("div", { className: "countdown", children: ["●".repeat(u), "○".repeat(4 - u)] }),
+        p("div", { className: "small", style: { margin: "4px 0" }, children: [d("span", { className: "muted", children: "In the room: " }), nkR.map((T, D) => p("span", { style: nkOut.current.has(T.name) ? { textDecoration: "line-through", opacity: 0.5 } : nkLast.current === T && l === "room" ? { fontWeight: 700 } : void 0, children: [D ? " · " : "", T.name] }, D))] }),
         h.map((T, D) => p("p", { className: D ? "muted small" : "", children: ["\uD83C\uDF99️ ", T] }, D)),
         d("button", { className: "ghost small", onClick: () => v(!g), children: g ? "⏸ Normal speed" : "⏩ Fast auctioneer" }),
         e.settings.cheats &&
@@ -41197,9 +41375,17 @@ function QO({ st: e, sale: a, L: n, close: t }) {
           }),
         k && d("p", { className: "small", style: { whiteSpace: "pre-line" }, children: k }),
         p("div", {
-          className: "row",
+          className: "row wrap", style: { gap: 6, marginTop: 6 },
           children: [
             p("button", { className: "primary big", disabled: l === "you", onClick: A, children: ["Bid ", L(l ? i + k0(i) : i)] }),
+            d("button", { className: "ghost", disabled: l === "you", onClick: () => {
+              if (f.current || l === "you") return;
+              let T = i; for (let D = 0; D < 4; D++) T += k0(T);
+              if (T + a.importFee > e.funds) return C("You can't cover a jump that big.");
+              let D = b.current ?? o;
+              if (D >= T && D < T * 1.15 && Math.random() < 0.45) b.current = T;
+              (s(T), c("you"), m(4), C(`${L(T)}! You jump the bidding and the room gasps.`));
+            }, children: "Jump bid" }),
             d("button", {
               className: "ghost",
               onClick: () => {
@@ -41346,6 +41532,8 @@ function nkYearEnd(e, a) {
     if (r[0]) { let [l, c, u] = r[0], m = `${l} (${u.b}, by ${u.s}): ${u.w} wins, ${c} at Group 1${u.big?.length ? `, including the ${u.big.slice(-2).join(" and the ")}` : ""}.`; n.push({ y: e.year, k: "horse", n: l, t: m }); nkSaga(e, "\uD83C\uDFDB️", `Hall of Fame ${e.year}: ${m}`); }
     let o = Object.values(e.people).filter((l) => l.retired && !t.has(l.name) && (l.cg1 || 0) >= 8).sort((l, c) => (c.cg1 || 0) - (l.cg1 || 0))[0];
     if (o) { let l = `${o.name}, ${o.role}: ${o.cw || 0} wins, ${o.cg1} at Group 1${nkBestHorse(o) ? `; best horse ${nkBestHorse(o)}` : ""}.`; n.push({ y: e.year, k: o.role, n: o.name, t: l }); nkSaga(e, "\uD83C\uDFDB️", `Hall of Fame ${e.year}: ${l}`); }
+    nkLinesYear(e);
+    try { nkReignYear(e); } catch (l) {}
     // the decade in review
     if (e.year % 10 === 0) {
       let l = {}, c = {}, u = {}, m = 0, h = 0;

@@ -244,3 +244,4 @@ button.big{font-size:1.1rem;padding:12px 18px}
 .edopen{display:block;width:100%;text-align:left;background:none;border:none;padding:6px 0;color:var(--ink);font-weight:700}
 .tickgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.ped button.inv span{font-style:italic;opacity:.6}
