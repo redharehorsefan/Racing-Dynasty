@@ -27570,6 +27570,34 @@ function ZR(e) {
   );
 }
 function nkG1Set(e) { if (!e._nkG1 || e._nkG1y !== e.year) { Object.defineProperty(e, "_nkG1", { value: new Set(e.races.filter((a) => a.grade === "G1").map((a) => nkRace(a.name))), enumerable: !1, writable: !0, configurable: !0 }); Object.defineProperty(e, "_nkG1y", { value: e.year, enumerable: !1, writable: !0, configurable: !0 }); } return e._nkG1; }
+// ============ finding a trainer ============
+function nkAgentPlace(e, a) {
+  let n = e.agent, t = n?.skill ?? 0.3, r = n?.name || "A bloodstock contact", o = new H((e.seed + nkHash(a.id) + e.week * 31 + e.year) >>> 0),
+    i = Wy(e, a.base || e.circuit).filter((c) => !c.privateTo && w1(e, c) && ze(e, c.id) >= 18 && a.invites?.[c.id] !== "no"),
+    s = Math.max(2, 1 + Math.round(t * 3));
+  // a better agent aims higher and reads who will say yes; a poor one just rings the big names
+  i = i.map((c) => [c, D1(e, a, c.id) * (0.5 + t) + c.skill * (1.2 - t) + o.next() * 0.25]).sort((c, u) => u[1] - c[1]).slice(0, s).map((c) => c[0]);
+  let l = [];
+  for (let c of i) {
+    if (o.chance(R(D1(e, a, c.id) * (0.55 + 0.4 * t), 0.03, 0.95))) {
+      if (!(e.pickTrainer || []).includes(a.id)) (e.pickTrainer = e.pickTrainer || []).unshift(a.id);
+      let u = e._staffAct; e._staffAct = !0;
+      let m = md(e, a.id, c.id); e._staffAct = u;
+      if (!m) return `\u2705 ${r} placed ${a.name} with ${c.name}${l.length ? `, after ${l.length === 1 ? l[0] + " said no" : l.length + " others said no"}` : ""}.`;
+    }
+    (l.push(c.name), (a.invites = a.invites || {}), (a.invites[c.id] = "no"));
+  }
+  a.noTrainer = 1;
+  return `\u274C ${r} rang ${l.length ? (l.length === 1 ? l[0] : l.length + " yards") : "round"} and nobody would take ${a.name}. ${/Filly|Mare/.test(a.sex) ? "She" : "He"} stays at livery with no trainer, and cannot run until you find one.`;
+}
+function nkNoTrainerBox({ st: e, h: a, commit: n }) {
+  if (!a.noTrainer || a.owner !== "player") return null;
+  return p("div", { className: "card", style: { borderColor: "var(--bad)" }, children: [
+    d("b", { className: "neg", children: "\u26A0\uFE0F No trainer" }),
+    p("div", { className: "small", children: [a.name, " is standing at livery. No races and no proper work until a trainer takes ", /Filly|Mare/.test(a.sex) ? "her" : "him", "."] }),
+    d("button", { className: "primary small", style: { marginTop: 4 }, onClick: () => { ((e.pickTrainer = (e.pickTrainer || []).filter((t) => t !== a.id)), e.pickTrainer.unshift(a.id), n && n(e)); }, children: "Find a trainer" }),
+  ] });
+}
 // ============ equipment ============
 var nkGears = { blinkers: "Blinkers", cheek: "Cheekpieces", hood: "Hood", tongue: "Tongue tie" };
 function nkGearType(e, a) { let n = (nkHash(e.id + "|gear|" + a) % 1000) / 1000; return n < 0.25 ? -1 : n < 0.6 ? 0 : n < 0.9 ? 1 : 2; }
@@ -27680,7 +27708,7 @@ function nkDigest({ st: e }) {
   n.sort((s, l) => s[0].pos - l[0].pos);
   let t = (e.plots || []).filter((s) => { let l = s.chapters[s.chapters.length - 1]; return l && l.y === e.year && l.w >= e.week - 1; }).slice(-3),
     r = nkStringOn(e) ? _e(e).filter((s) => nkInString(e, s)) : _e(e), o = r.filter((s) => !s.injury && !s.retired && e.year - s.born >= 2 && !e.plans.some((l) => l.horseId === s.id)),
-    i = e.pendingInterview ? "A reporter is waiting for your answer." : e.sales?.length ? `The ${e.sales[0].name.replace(/ \d{4}$/, "")} is open (More → Sales).` : (!e.goals || e.goals.y !== e.year) && e.week <= 30 ? "You have not set this season's aims yet." : o.length ? `${o.length} of your ${nkStringOn(e) ? "string" : "horses"} ${o.length === 1 ? "has" : "have"} no race planned: ${o.slice(0, 3).map((s) => s.name).join(", ")}${o.length > 3 ? "…" : ""}.` : "";
+    nkNT = _e(e).filter((s) => s.noTrainer), i = nkNT.length ? `${nkNT.length === 1 ? nkNT[0].name + " has" : nkNT.length + " horses have"} no trainer and cannot run${nkNT.length > 1 ? ": " + nkNT.slice(0, 3).map((s) => s.name).join(", ") : ""}.` : e.pendingInterview ? "A reporter is waiting for your answer." : e.sales?.length ? `The ${e.sales[0].name.replace(/ \d{4}$/, "")} is open (More → Sales).` : (!e.goals || e.goals.y !== e.year) && e.week <= 30 ? "You have not set this season's aims yet." : o.length ? `${o.length} of your ${nkStringOn(e) ? "string" : "horses"} ${o.length === 1 ? "has" : "have"} no race planned: ${o.slice(0, 3).map((s) => s.name).join(", ")}${o.length > 3 ? "…" : ""}.` : "";
   if (!a.length && !n.length && !t.length && !i) return null;
   let s = (l) => ["", "1st", "2nd", "3rd"][l] || l + "th";
   return p("div", { className: "card", children: [
@@ -29098,6 +29126,7 @@ function Wo(e, a, n, t = !0, r = !1) {
   let o = e.horses[a],
     i = e.races.find((h) => h.id === n);
   if (!o || !i) return "Not found";
+  if (o.noTrainer && o.owner === "player") return `${o.name} has no trainer. Find one first.`;
   if (i.week < e.week) return "That race has already run.";
   if (!t) {
     let h = e.plans.find((y) => y.horseId === a && y.locked && (e.races.find((f) => f.id === y.raceId)?.week ?? -1) >= e.week);
@@ -29662,7 +29691,7 @@ function D4(e) {
     }
     let s = e.plans
       .filter((y) => y.raceId === o.id)
-      .filter((y) => e.horses[y.horseId] && i(y, e.horses[y.horseId]))
+      .filter((y) => e.horses[y.horseId] && !e.horses[y.horseId].noTrainer && i(y, e.horses[y.horseId]))
       .map((y) => e.horses[y.horseId]);
     for (let y of s) if (y.owner === "player" && y.lastRun != null && e.year * 52 + r - y.lastRun < (ra(o.circuit, "welfare") ? 4 : 3)) ((y.fresh = Math.min(y.fresh, 0.4)), (y.fitness = Math.max(0, y.fitness - 0.06)));
     for (let y of (e.claims || []).filter((f) => f.raceId === o.id)) {
@@ -30584,8 +30613,10 @@ function md(e, a, n) {
     K(e, o?.id, t.id, -20),
     pe(e, n, 2),
     (t.trainer = n),
+    (t.noTrainer = void 0),
+    (t.nkPlaced = 1),
     (t.fresh = Math.min(t.fresh, 0.7)),
-    B(e, "\uD83D\uDC54", `${t.name} moves from ${o?.name} to ${r.name}.`),
+    B(e, "\uD83D\uDC54", o ? `${t.name} moves from ${o.name} to ${r.name}.` : `${t.name} goes into training with ${r.name}.`),
     null
   );
 }
@@ -32391,6 +32422,8 @@ function V1() {
             isNew: !0,
             commit: G,
             close: () => {
+              let nkH = e.horses[e.pickTrainer[0]];
+              if (nkH) { if (!nkH.nkPlaced && !nkH.noTrainer) ((nkH.noTrainer = 1), W(`${nkH.name} has no trainer yet. Find one from the horse's page.`)); nkH.nkPlaced = void 0; }
               (e.pickTrainer.shift(), G(e));
             },
           }),
@@ -32593,7 +32626,7 @@ function k6({ onStart: e }) {
     className: "title",
     children: [
       d("h1", { children: "\uD83C\uDFC7 Racing Dynasty" }),
-      p("p", { className: "muted", children: ["v0.8 · build ", "31Dec-nk11"] }),
+      p("p", { className: "muted", children: ["v0.8 · build ", "31Dec-nk12"] }),
       Array.from({ length: B0 }, (c, u) => u + 1).map((c) => {
         let u = _l(c);
         return p(
@@ -33059,7 +33092,7 @@ function m3({ st: e, h: a, onClick: n }) {
           nkStringOn(e) && nkInString(e, a) ? " ⭐" : "",
           " ",
           p("span", { className: "muted", children: [te(a, e.year), "yo ", Ct(a, e.year), a.auto ? " · \uD83E\uDD16" : ""] }),
-          p("div", { className: "muted", children: [nkForm(a.record), " ", e.people[a.trainer]?.name] }),
+          p("div", { className: "muted", children: [nkForm(a.record), " ", a.noTrainer ? d("span", { className: "neg", children: "⚠️ No trainer" }) : e.people[a.trainer]?.name] }),
           p("div", { className: "chips", children: [p("span", { children: [r.icon, " ", r.word] }), p("span", { children: [o.icon, " ", o.word] }), p("span", { children: [i.icon, " ", i.word] })] }),
           l && p("div", { className: "nextup", children: ["\uD83D\uDDD3 Next: ", l.name, " · ", l.date, " ", s.locked ? "\uD83D\uDD12" : ""] }),
         ],
@@ -33312,7 +33345,7 @@ function R6({ st: e, h: a, close: n, commit: t, openRace: r, pickRace: o }) {
         return p("table", { className: "nkp", children: d("tbody", { children: [
           p("tr", { className: "s", children: [d("th", { children: "Sire" }), d("td", { children: d("b", { children: a.sire }) })] }),
           p("tr", { className: "d", children: [d("th", { children: "Dam" }), p("td", { children: [d("b", { children: a.dam }), a.damsire && a.damsire !== "Unknown" ? p("small", { children: ["Damsire: ", d("b", { children: a.damsire })] }) : null] })] }),
-          m && p("tr", { children: [d("th", { children: "Trainer" }), d("td", { children: m.name })] }),
+          (m || a.noTrainer) && p("tr", { children: [d("th", { children: "Trainer" }), d("td", { children: a.noTrainer ? d("span", { className: "neg", children: "None (at livery)" }) : m.name })] }),
           A && p("tr", { children: [d("th", { children: "Breeder" }), d("td", { children: A.name })] }),
           p("tr", { children: [d("th", { children: "Earnings" }), d("td", { children: L(a.earnings || 0) })] }),
           T && p("tr", { children: [d("th", { children: "Major win" }), p("td", { children: [d("b", { children: `'${nkDate(T.date).slice(0, 2)} ${nkRace(T.race)}` }), ` (${T.grade})`] })] }),
@@ -33354,6 +33387,7 @@ function R6({ st: e, h: a, close: n, commit: t, openRace: r, pickRace: o }) {
         ],
       }),
       e.settings.debug && d(E3, { st: e, cat: "horses", id: a.id, commit: t }),
+      d(nkNoTrainerBox, { st: e, h: a, commit: t }),
       f && !a.role && d(nkGearBox, { st: e, h: a, commit: t }),
       f && !a.role && nkStringOn(e) &&
         d("button", {
@@ -35096,10 +35130,11 @@ function $3({ st: e, h: a, close: n, commit: t, isNew: r = !1 }) {
         p("p", {
           children: [
             p("b", { children: [a.name, " has no trainer yet."] }),
-            " Invite trainers to come and look. Whether they say yes depends on how they feel about you, your fame, how choosy they are and the horse. Send the horse to one who accepts.",
+            " Invite trainers to come and look. Whether they say yes depends on how they feel about you, your fame, how choosy they are and the horse. Send the horse to one who accepts. If you close this without choosing, the horse stays at livery with no trainer and cannot run.",
           ],
         }),
-      r && p("button", { className: "ghost small", onClick: n, children: ["\uD83E\uDD16 Let my agent choose (", e.people[a.trainer]?.name || "a local trainer", ")"] }),
+      r && p("button", { className: "ghost small", onClick: () => { (W(nkAgentPlace(e, a)), t(e), n()); }, children: ["\uD83E\uDD1D ", e.agent ? `Ask ${e.agent.name} to find a yard` : "Ask a contact to find a yard"] }),
+      r && d("div", { className: "small muted", children: e.agent ? "Your agent rings a few yards. A better agent picks trainers who are likely to say yes, but nobody is certain." : "You have no agent, so a contact makes two or three calls. It often fails." }),
       p("p", {
         className: "muted small",
         children: [
@@ -41761,7 +41796,7 @@ m5().finally(() => {
   Gy(document.getElementById("root")).render(d(V1, {}));
 });
 
-globalThis.__nk = { nkStewards, nkGearEdge, nkGearType, Bo, H, M1, nkMemo, nkMemoRace, nkRollAdd, nkRollOf, nkReign, nkReignEnd, nkReignYear, nkCallback, nkLinesYear, nkGoalOptions, nkGoalsJudge, nkYearEnd, O1, nkRepInit };
+globalThis.__nk = { nkAgentPlace, nkStewards, nkGearEdge, nkGearType, Bo, H, M1, nkMemo, nkMemoRace, nkRollAdd, nkRollOf, nkReign, nkReignEnd, nkReignYear, nkCallback, nkLinesYear, nkGoalOptions, nkGoalsJudge, nkYearEnd, O1, nkRepInit };
 
 // real pedigrees added for well-known stallions (sire, dam)
 var nkPedAdd = {"Bayside Boy": ["New Bay", "Alava"], "Good Magic": ["Curlin", "Glinda the Good"], "Practical Joke": ["Into Mischief", "Halo Humor"], "Too Darn Hot": ["Dubawi", "Dar Re Mi"], "Study Of Man": ["Deep Impact", "Second Happiness"], "Baaeed": ["Sea The Stars", "Aghareed"], "Blue Point": ["Shamardal", "Scarlett Rose"], "Churchill": ["Galileo", "Meow"], "No Nay Never": ["Scat Daddy", "Cat's Eye Witness"], "Saxon Warrior": ["Deep Impact", "Maybe"], "St Mark's Basilica": ["Siyouni", "Cabaret"], "Starspangledbanner": ["Choisir", "Gold Anthem"], "Ten Sovereigns": ["No Nay Never", "Seeking Solace"], "Persian King": ["Kingman", "Pretty Please"], "Almanzor": ["Wootton Bassett", "Darkova"], "Ace Impact": ["Cracksman", "Absolutly Me"], "Vadeni": ["Churchill", "Vaderana"], "Rey de Oro": ["King Kamehameha", "La Dorada"], "Satono Diamond": ["Deep Impact", "Malpensa"], "Efforia": ["Epiphaneia", "Katies Heart"], "Capitalist": ["Written Tycoon", "Kitalpha"], "Extreme Choice": ["Not A Single Doubt", "Extremely"], "I Am Invincible": ["Invincible Spirit", "Cannarelle"], "Pierro": ["Lonhro", "Miss Right Note"], "Russian Revolution": ["Snitzel", "Ballet d'Amour"], "Written Tycoon": ["Iglesia", "Party Miss"], "Bolt d'Oro": ["Medaglia d'Oro", "Globe Trot"], "Charlatan": ["Speightstown", "Authenticity"], "Corniche": ["Quality Road", "Wasted Tears"], "Cyberknife": ["Gun Runner", "Awesome Flower"], "Elite Power": ["Curlin", "Broadway's Alibi"], "Instilled Regard": ["Arch", "Enhancing"], "Jack Christopher": ["Munnings", "Rushin No Blushin"], "Jackie's Warrior": ["Maclean's Music", "Unicorn Girl"], "Liam's Map": ["Unbridled's Song", "Miss Macy Sue"], "Maclean's Music": ["Distorted Humor", "Forest Music"], "Mage": ["Good Magic", "Puca"], "Mandaloun": ["Into Mischief", "Brooch"], "McKinzie": ["Street Sense", "Runway Model"], "Mitole": ["Eskendereya", "Indian Miss"], "Mo Donegal": ["Uncle Mo", "Callingmissbrown"], "National Treasure": ["Quality Road", "Treasure"], "Olympiad": ["Speightstown", "Tokyo Time"], "Omaha Beach": ["War Front", "Charming"], "Sierra Leone": ["Gun Runner", "Heavenly Love"], "Street Sense": ["Street Cry", "Bedazzle"], "Taiba": ["Gun Runner", "Needmore Flattery"], "Twirling Candy": ["Candy Ride", "House of Danzing"], "Union Rags": ["Dixie Union", "Tempo"], "Volatile": ["Violence", "Melody Lady"], "Zandon": ["Upstart", "Memories Prevail"], "Acclamation": ["Royal Applause", "Princess Athena"], "Showcasing": ["Oasis Dream", "Arabesque"], "Sea The Moon": ["Sea The Stars", "Sanwa"], "Pinatubo": ["Shamardal", "Lava Flow"], "Perfect Power": ["Ardad", "Sagely"], "Palace Pier": ["Kingman", "Beach Frolic"], "Mostahdaf": ["Frankel", "Handassa"], "Mohaather": ["Showcasing", "Roodeye"], "Havana Grey": ["Havana Gold", "Blanc de Chine"], "Golden Horn": ["Cape Cross", "Fleche d'Or"], "Chaldean": ["Frankel", "Suelita"], "Ardad": ["Kodiac", "Good Clodora"], "Australia": ["Galileo", "Ouija Board"], "Blackbeard": ["No Nay Never", "Muirin"], "Calyx": ["Kingman", "Helleborine"], "Cotai Glory": ["Exceed And Excel", "Continua"], "Dawn Approach": ["New Approach", "Hymn of the Dawn"], "Earthlight": ["Shamardal", "Winters Moon"], "Ghaiyyath": ["Dubawi", "Nightime"], "Gleneagles": ["Galileo", "You'resothrilling"], "Hurricane Lane": ["Frankel", "Gale Force"], "Kodiac": ["Danehill", "Rafha"], "Little Big Bear": ["No Nay Never", "Adventure Seeker"], "Magna Grecia": ["Invincible Spirit", "Cabaret"], "Mehmas": ["Acclamation", "Lucina"], "Native Trail": ["Oasis Dream", "Needleleaf"], "New Bay": ["Dubawi", "Cinnamon Bay"], "Paddington": ["Siyouni", "Modern Eagle"], "Phoenix of Spain": ["Lope de Vega", "Lucky Clio"], "Sioux Nation": ["Scat Daddy", "Dream the Blues"], "Sottsass": ["Siyouni", "Starlet's Sister"], "Teofilo": ["Galileo", "Speirbhean"], "Waldgeist": ["Galileo", "Waldlerche"], "Goken": ["Kendargent", "Gooseley Chope"], "Hello Youmzain": ["Kodiac", "Spasha"], "Intello": ["Galileo", "Impressionnante"], "Kendargent": ["Kendor", "Pax Bella"], "Muhaarar": ["Oasis Dream", "Tahrir"], "Postponed": ["Dubawi", "Ever Rigg"], "Recoletos": ["Whipper", "Highphar"], "Victor Ludorum": ["Shamardal", "Antiquities"], "Wooded": ["Wootton Bassett", "Frida La Blonde"], "Zarak": ["Dubawi", "Zarkava"], "Big Rock": ["Rock of Gibraltar", "Hardiyna"], "Sealiway": ["Galiway", "Kensea"], "Al Wukair": ["Dream Ahead", "Macheera"], "Brametot": ["Rajsaman", "Morning Light"], "Le Havre": ["Noverre", "Marie Rheinberg"], "Suave Richard": ["Heart's Cry", "Pirramimma"], "Drefong": ["Gio Ponti", "Eltimaas"], "Henny Hughes": ["Hennessy", "Meadow Flyer"], "Mind Your Biscuits": ["Posse", "Jazzmane"], "Saturnalia": ["Lord Kanaloa", "Cesario"], "Leontes": ["King Kamehameha", "Cesario"], "Satono Crown": ["Marju", "Jioconda"], "Mikki Isle": ["Deep Impact", "Star Isle"], "Kinshasa no Kiseki": ["Fuji Kiseki", "Keltshaan"], "Copano Rickey": ["Gold Allure", "Copano Nikita"], "Sinister Minister": ["Old Trieste", "Sweet Minister"], "Mozu Ascot": ["Frankel", "India"], "Fiero": ["Deep Impact", "Ruby"], "Big Arthur": ["Sakura Bakushin O", "Siyabona"], "Danon Premium": ["Deep Impact", "Indiana Gal"], "Fierement": ["Deep Impact", "Lune d'Or"], "World Premiere": ["Deep Impact", "Mandela"], "Shahryar": ["Deep Impact", "Dubai Majesty"], "Titleholder": ["Duramente", "Mowen"], "Geoglyph": ["Drefong", "Aromatico"], "Jack d'Or": ["Maurice", "Ravioli"], "Panthalassa": ["Lord Kanaloa", "Miss Pemberley"], "Just a Way": ["Heart's Cry", "Sibyl"], "Bricks and Mortar": ["Giant's Causeway", "Beyond the Waves"], "Nadal": ["Blame", "Ascending Angel"], "Cafe Pharoah": ["American Pharoah", "Mary's Follies"], "Chrysoberyl": ["Gold Allure", "Chrysoprase"], "Ushba Tesoro": ["Orfevre", "Millefeui Attach"], "Danon Smash": ["Lord Kanaloa", "Spinning Wildcat"], "Admire Mars": ["Daiwa Major", "Via Medici"], "Stay Foolish": ["Stay Gold", "Kauai Lane"], "Logotype": ["Lohengrin", "Stereotype"], "Rulership": ["King Kamehameha", "Air Groove"], "Lemon Pop": ["Lemon Drop Kid", "Unreachable"], "Pyro": ["Pulpit", "Wild Vision"], "Adayar": ["Frankel", "Anna Salai"], "Gold Ship": ["Stay Gold", "Point Flag"], "Anamoe": ["Street Boss", "Anamato"], "Bivouac": ["Exceed And Excel", "Dazzler"], "Brazen Beau": ["I Am Invincible", "Sansadee"], "Broadsiding": ["Too Darn Hot", "Speedway"], "Castelvecchio": ["Dundeel", "St Therese"], "City Of Troy": ["Justify", "Together Forever"], "Dubious": ["Not A Single Doubt", "Suspicieuse"], "Dundeel": ["High Chaparral", "Stareel"], "Farnan": ["Not A Single Doubt", "Tallow"], "Hanseatic": ["Street Boss", "Itameri"], "Home Affairs": ["I Am Invincible", "Miss Interiors"], "Kermadec": ["Teofilo", "Hy Fuji"], "Ole Kirk": ["Written Tycoon", "Naturale"], "Pierata": ["Pierro", "November Flight"], "Pride Of Dubai": ["Street Cry", "Al Anood"], "Shamus Award": ["Snitzel", "Sunset Express"], "Shinzo": ["Snitzel", "Samaready"], "Sizzling": ["Snitzel", "Admirelle"], "So You Think": ["High Chaparral", "Triassic"], "Spirit of Boom": ["Sequalo", "Temple Spirit"], "Stay Inside": ["Extreme Choice", "Nothin' Leica Storm"], "Street Boss": ["Street Cry", "Blushing Ogygian"], "Switzerland": ["Snitzel", "Ms Bad Behavior"], "Tagaloa": ["Lord Kanaloa", "Vasilissa"], "Trapeze Artist": ["Snitzel", "Treppes"], "Wandjina": ["Snitzel", "La Bamba"], "Wild Ruler": ["Snitzel", "Gypsy Robin"], "Frosted": ["Tapit", "Fast Cookie"], "Blame": ["Arch", "Liable"], "Audible": ["Into Mischief", "Blue Devil Bel"], "Maxfield": ["Street Sense", "Velvety"], "Cairo Prince": ["Pioneerof the Nile", "Holy Bubbette"], "Goldencents": ["Into Mischief", "Golden Works"], "Oscar Performance": ["Kitten's Joy", "Devine Actress"], "Girvin": ["Tale of Ekati", "Catch the Moon"], "Country House": ["Lookin At Lucky", "Quake Lake"], "Rombauer": ["Twirling Candy", "Cashmere"], "Early Voting": ["Gun Runner", "Amour d'Ete"], "Mystik Dan": ["Goldencents", "Ma'am"], "Seize the Grey": ["Arrogate", "Smart Shopping"], "Dornoch": ["Good Magic", "Puca"], "Golden Pal": ["Uncle Mo", "Lady Shipman"], "Tacitus": ["Tapit", "Close Hatches"], "Sir Winston": ["Awesome Again", "La Gran Bailadora"], "Lexitonian": ["Speightstown", "Riviera Romper"], "Arabian Knight": ["Uncle Mo", "Borealis Night"], "Angel of Empire": ["Classic Empire", "Armony's Angel"], "Tapit Trice": ["Tapit", "Danzatrice"], "Country Grammer": ["Tonalist", "Arabian Song"], "Charge It": ["Tapit", "I'll Take Charge"], "Dialed In": ["Mineshaft", "Miss Doolittle"], "Oxbow": ["Awesome Again", "Tizamazing"], "Midshipman": ["Unbridled's Song", "Fleet Lady"], "Take Charge Indy": ["A.P. Indy", "Take Charge Lady"], "Tale of Ekati": ["Tale of the Cat", "Silence Beauty"], "Temple City": ["Dynaformer", "Curriculum"], "Karakontie": ["Bernstein", "Sun Is Up"], "Kantharos": ["Lion Heart", "Contessa Halo"], "Known Agenda": ["Curlin", "Byrama"], "Greatest Honour": ["Tapit", "Tiffany's Honour"], "Mystic Guide": ["Ghostzapper", "Music Note"], "Promises Fulfilled": ["Shackleford", "Marquee Delivery"], "Raging Bull": ["Dark Angel", "Rosa Bonheur"], "Rock Your World": ["Candy Ride", "Charm the Maker"], "Senor Buscador": ["Mineshaft", "Rose's Desert"], "Happy Saver": ["Super Saver", "Happy Week"], "Highly Motivated": ["Into Mischief", "Strong Incentive"], "Independence Hall": ["Constitution", "Kalahari Cat"], "Instagrand": ["Into Mischief", "Assets of War"], "Gunite": ["Gun Runner", "Simple Surprise"], "Honor A. P.": ["Honor Code", "Hollywood Story"], "Army Mule": ["Friesan Fire", "Crafty Toast"], "Bravazo": ["Awesome Again", "Tiz o' Gold"], "Basin": ["Liam's Map", "Appenzell"], "By My Standards": ["Goldencents", "A Jealous Woman"], "Complexity": ["Maclean's Music", "Goldfield"], "Mo Town": ["Uncle Mo", "Grazie Mille"], "Maximus Mischief": ["Into Mischief", "Reina Maria"], "Silver State": ["Hard Spun", "Supreme"], "Speaker's Corner": ["Street Sense", "Tyburn Brook"], "Aloha West": ["Hard Spun", "Island Bound"], "Muth": ["Good Magic", "Hoppa"], "Locked": ["Gun Runner", "Luna Rosa"], "Mindframe": ["Constitution", "Walk of Stars"], "Carl Spackler": ["Lope de Vega", "Zindaya"], "Casa Creed": ["Jimmy Creed", "Achalaya"], "Jimmy Creed": ["Distorted Humor", "Hookedonthefeelin"], "Cogburn": ["Not This Time", "In a Jif"], "Dr. Schivel": ["Violence", "Lil Nugget"], "Drain the Clock": ["Maclean's Music", "Manki"], "Pappacap": ["Gun Runner", "Pappascat"], "Pinehurst": ["Twirling Candy", "Giant Win"], "Newgate": ["Into Mischief", "Majesty"], "Citizen Bull": ["Into Mischief", "No Joke"], "Chancer McPatrick": ["McKinzie", "Bernadreamy"], "Domestic Product": ["Practical Joke", "Goods and Services"], "First Mission": ["Street Sense", "Elude"], "Annapolis": ["War Front", "My Miss Sophia"], "Arabian Lion": ["Justify", "Unbound"], "Blazing Sevens": ["Good Magic", "Trophy Girl"], "Proxy": ["Tapit", "Panty Raid"], "Scalding": ["Nyquist", "Hot Water"], "Straight No Chaser": ["Speightster", "Margarita Friday"], "Idol": ["Curlin", "Marion Ravenwood"], "Modernist": ["Uncle Mo", "Symbolic Gesture"], "Nashville": ["Speightstown", "Veronique"]};
