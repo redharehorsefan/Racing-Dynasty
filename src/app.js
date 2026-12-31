@@ -14298,6 +14298,127 @@ function pu(e) {
       ((t.born = r?.born ?? e.year - (n === "jockey" ? a.int(20, 34) : a.int(30, 58))), (t.morale = t.morale ?? 65), (t.contractEnd = t.contractEnd ?? e.year + 2));
     }
 }
+// ============ careers: reputation, records, what keeps a rider or trainer going ============
+var nkGainByGrade = { G1: 2.2, G2: 1.1, G3: 0.7, Listed: 0.45 };
+function nkRepInit(e, a) {
+  if (a.rep == null) {
+    let n = e.year - (a.born || e.year - 35);
+    a.rep = Math.round(Math.max(2, Math.min(85, (a.skill - 0.35) * 110 * (n < 24 ? 0.5 : n < 28 ? 0.8 : 1))));
+  }
+  return a.rep;
+}
+function nkRepWord(e) { return e >= 80 ? "a legend of the sport" : e >= 62 ? "a big name" : e >= 45 ? "well respected" : e >= 28 ? "established" : e >= 12 ? "making a name" : "little known"; }
+function nkRepEdge(e) { return e && e.rep != null ? Math.max(-0.3, Math.min(0.7, (e.rep - 30) / 100)) : 0; }
+function nkCredit(e, a, n, t, r) {
+  if (!a) return;
+  nkRepInit(e, a);
+  a.cr = (a.cr || 0) + 1;
+  if (r === 1) {
+    a.cw = (a.cw || 0) + 1; a.yw = (a.yw || 0) + 1;
+    let o = nkGainByGrade[t] || 0.15;
+    a.rep = Math.min(100, a.rep + o * Math.max(0.15, 1 - a.rep / 105));
+    a.hw = a.hw || {}; a.hw[n.name] = (a.hw[n.name] || 0) + o;
+    if (Object.keys(a.hw).length > 10) a.hw = Object.fromEntries(Object.entries(a.hw).sort((i, s) => s[1] - i[1]).slice(0, 6));
+    if (t === "G1") { a.cg1 = (a.cg1 || 0) + 1; a.g1h = a.g1h || []; if (!a.g1h.includes(n.name)) (a.g1h.push(n.name), a.g1h.length > 12 && a.g1h.shift()); }
+  } else if (r <= 3 && t === "G1") a.rep = Math.min(100, a.rep + 0.8);
+}
+var nkJM = { st: null, k: "", m: null };
+function nkJockeyMap(e) {
+  let a = `${e.year}|${e.week}|${Object.keys(e.people).length}`;
+  if (nkJM.st !== e || nkJM.k !== a) nkJM = { st: e, k: a, m: new Map(Object.values(e.people).filter((n) => n.role === "jockey").map((n) => [n.name, n])) };
+  return nkJM.m;
+}
+function nkPeopleRace(e, a) {
+  try {
+    let n = nkJockeyMap(e);
+    for (let t of a.runners) {
+      let r = e.horses[t.horseId];
+      if (!r) continue;
+      (nkCredit(e, n.get(t.jockey), r, a.race.grade, t.pos), nkCredit(e, e.people[r.trainer], r, a.race.grade, t.pos));
+    }
+  } catch (n) {}
+}
+// one-time: build careers from the race records still on file
+function nkPeopleInit(e) {
+  if (e.pplV === 1) return;
+  e.pplV = 1;
+  let a = nkJockeyMap(e);
+  for (let n of Object.values(e.people)) if (n.role === "jockey" || n.role === "trainer") nkRepInit(e, n);
+  for (let n of Object.values(e.horses))
+    for (let t of n.record || []) {
+      let r = a.get(t.jockey), o = e.people[n.trainer];
+      for (let i of [r, o]) {
+        if (!i) continue;
+        i.cr = (i.cr || 0) + 1;
+        if (t.pos === 1) {
+          i.cw = (i.cw || 0) + 1;
+          let s = nkGainByGrade[t.grade] || 0.3;
+          i.hw = i.hw || {}; i.hw[n.name] = (i.hw[n.name] || 0) + s;
+          if (t.grade === "G1") { i.cg1 = (i.cg1 || 0) + 1; i.g1h = i.g1h || []; if (!i.g1h.includes(n.name)) i.g1h.push(n.name); }
+        }
+      }
+    }
+  for (let n of Object.values(e.people)) {
+    if (n.hw && Object.keys(n.hw).length > 6) n.hw = Object.fromEntries(Object.entries(n.hw).sort((t, r) => r[1] - t[1]).slice(0, 6));
+    if (n.g1h && n.g1h.length > 12) n.g1h = n.g1h.slice(-12);
+  }
+}
+function nkBestHorse(e) { let a = Object.entries(e.hw || {}).sort((n, t) => t[1] - n[1])[0]; return a && a[1] >= 1 ? a[0] : ""; }
+var nkPI = { st: null, k: "", j: null, t: null, kids: null };
+function nkProspects(e, a) {
+  let n = `${e.year}|${e.week}|${e.nextId}`;
+  if (nkPI.st !== e || nkPI.k !== n) {
+    let c = new Map(), u = new Map(), m = new Map();
+    for (let h of Object.values(e.horses)) {
+      if (h.retired || h.dead || h.role) continue;
+      if (h.jockey) (c.get(h.jockey) || c.set(h.jockey, []).get(h.jockey)).push(h);
+      if (h.trainer) (u.get(h.trainer) || u.set(h.trainer, []).get(h.trainer)).push(h);
+      if (e.year - h.born <= 3) { (m.has(h.sire) || m.set(h.sire, h), m.has(h.dam) || m.set(h.dam, h)); }
+    }
+    nkPI = { st: e, k: n, j: c, t: u, kids: m };
+  }
+  let t = (a.role === "jockey" ? nkPI.j : nkPI.t).get(a.id) || [], r = null, o = 0;
+  for (let c of t) {
+    let u = c.record.filter((h) => h.pos === 1), m = u.filter((h) => h.grade === "G1").length * 2 + u.filter((h) => /^G[23]$/.test(h.grade)).length + (e.year - c.born <= 3 && pl(c) > 1.6 ? 2 : 0);
+    if (m > o) ((o = m), (r = c));
+  }
+  let i = null, s = "";
+  for (let c of a.g1h || []) { let u = nkPI.kids.get(c); if (u) { i = u; s = c; break; } }
+  let l = o >= 3 ? 4 : o >= 1 ? 1 : (a.yw || 0) < 5 && (a.rep ?? 30) < 35 ? -3 : 0;
+  if (i) l += 2;
+  return { shift: l, star: o >= 1 ? r : null, kid: i, parent: s };
+}
+function nkCareerText(e) { return ` ${e.cw || 0} winners${e.cg1 ? `, ${e.cg1} at the top level` : ""}${nkBestHorse(e) ? `; best horse ${nkBestHorse(e)}` : ""}.`; }
+function nkOutlook(e, a) {
+  if (a.retired) return "Retired.";
+  let n = e.year - (a.born || e.year - 35), t = (fu[a.role] || fu.trainer).retire, r = nkProspects(e, a), o = a.role === "jockey" ? "in the saddle" : "training";
+  if (n < t - 4) return r.star ? `Main hope: ${r.star.name}.` : "";
+  if (r.kid) return `Wants to stay ${o} for ${r.kid.name}, a youngster ${r.kid.sire === r.parent ? "by" : "out of"} ${r.parent}.`;
+  if (r.star) return `Staying ${o} for ${r.star.name}.`;
+  return r.shift < 0 ? `Little to look forward to: could retire any season.` : `Nearing the end of a long career.`;
+}
+// owners: the person in charge ages, and one day hands over
+function nkOwnersYear(e, a, n) {
+  $f(e);
+  for (let t of Object.values(e.owners)) {
+    let r = t.contact;
+    if (!r) continue;
+    if (r.born == null) r.born = e.year - (r.age || 45);
+    r.age = e.year - r.born;
+    if (r.age >= 72 && a.chance(0.1 + (r.age - 72) * 0.04)) {
+      let o = a.chance(0.6), i = a.chance(0.45), s = Ge(a, void 0, i), l = r.name.split(" ").slice(-1)[0];
+      if (o) s = s.split(" ")[0] + " " + l;
+      let c = o ? a.int(28, 46) : a.int(40, 56), u = r.name, m = r.age;
+      t.contact = { name: s, gender: i ? "F" : "M", age: c, born: e.year - c };
+      t.rel = Math.round((t.rel || 0) * 0.5);
+      if (t.grudge && a.chance(0.6)) t.grudge = !1;
+      if (a.chance(0.35)) t.personality = a.pick(Object.keys(Ky));
+      t.budget = Math.round((t.budget || 1e6) * (0.8 + a.next() * 0.5));
+      if (t.rival || t.alliance || (t.rel || 0) !== 0 || (t.region === e.circuit && (t.budget || 0) > 15e6))
+        n(e, "\uD83D\uDCDC", `A changing of the guard at ${t.name}: ${u}, ${m}, steps aside for ${o ? (i ? "a daughter" : "a son") : "a new head"}, ${s}.`);
+    }
+  }
+}
 function sG(e, a, n, t) {
   let r = fu[t] || fu.trainer,
     o = e.gauss(0, 0.02);
@@ -14312,7 +14433,12 @@ function gG(e, a, n) {
     if (o.retired) continue;
     let i = e.year - (o.born || e.year - 40);
     o.skill = sG(a, o.skill, i, o.role);
-    let s = fu[o.role] || fu.trainer,
+    if (o.role === "jockey" || o.role === "trainer") {
+      nkRepInit(e, o);
+      o.skill = R(o.skill + ((o.rep - 40) / 100) * 0.01, 0.08, 0.98);
+    }
+    let nkP = o.role === "jockey" || o.role === "trainer" ? nkProspects(e, o) : { shift: 0 },
+      s = fu[o.role] || fu.trainer,
       l = e.rel || {},
       c =
         o.role === "jockey" &&
@@ -14324,10 +14450,14 @@ function gG(e, a, n) {
         ),
       u = o.role === "jockey" && ((e.rel?.[`${o.id}>player`] ?? 0) >= 70 || !!o.legendHorse),
       m = c || u,
-      h = m ? Math.max(s.retire + 8, 58) : s.retire;
+      h = m ? Math.max(s.retire + 8, 58) : s.retire + nkP.shift;
+    if (!m && nkP.shift > 0 && i >= s.retire - 1 && i < h && (o.rep ?? 0) >= 50 && o.region === e.circuit && o.stayNote !== e.year) {
+      o.stayNote = e.year;
+      n(e, "\uD83D\uDCDC", `${o.name}, ${i}, puts off retirement for another season${nkP.kid ? ` to ${o.role === "jockey" ? "ride" : "train"} ${nkP.kid.name}, ${/Filly|Mare/.test(nkP.kid.sex) ? "a filly" : "a colt"} ${nkP.kid.sire === nkP.parent ? "by" : "out of"} ${nkP.parent}` : nkP.star ? ` because of ${nkP.star.name}` : ""}.`);
+    }
     if (i >= h && a.chance((m ? 0.07 : 0.2) + (i - h) * (m ? 0.03 : 0.1))) {
-      if (((o.retired = !0), (o.skill > 0.75 && o.region === e.circuit) || m))
-        n(e, "\uD83C\uDFA9", `${o.name} has retired from ${o.role === "jockey" ? "the saddle" : "training"} at ${i}${m ? ". Your long partnership ends with a farewell ride and a standing ovation" : ""}.`);
+      if (((o.retired = !0), (o.retiredYear = e.year), (o.skill > 0.75 && o.region === e.circuit) || m || (o.rep ?? 0) >= (o.region === e.circuit ? 50 : 75)))
+        n(e, "\uD83C\uDFA9", `${o.name} has retired from ${o.role === "jockey" ? "the saddle" : "training"} at ${i}${m ? ". Your long partnership ends with a farewell ride and a standing ovation" : nkP.shift < 0 ? ", with nothing left to wait for" : ""}.${nkCareerText(o)}`);
       if (o.role === "trainer") {
         let f = Object.values(e.people).filter((g) => g.role === "trainer" && g.region === o.region && !g.retired && g.id !== o.id);
         for (let g of Object.values(e.horses))
@@ -14383,6 +14513,8 @@ function gG(e, a, n) {
     }
   }
   for (let o of Object.values(e.owners)) if (o.rel) o.rel = Math.round(o.rel * 0.85);
+  for (let o of Object.values(e.people)) if (o.rep != null) ((o.rep = Math.max(0, o.rep * 0.88)), (o.yw = 0));
+  nkOwnersYear(e, a, n);
 }
 function bG(e, a, n) {
   pu(e);
@@ -25526,6 +25658,7 @@ function pR(e, a, n, t, r, o) {
         if (!E && a.dist <= 1400 && I >= 8) de += x[X] <= 3 ? 0.03 : x[X] > I - 3 ? -0.03 : 0;
       }
       de += ((e.people[U.trainer]?.skill ?? 0.5) - 0.5) * 0.25 + ((T.get(A[X]) ?? 0.5) - 0.5) * (ra(a.circuit, "whipBan") ? 0.13 : 0.2);
+      de += nkRepEdge(e.people[D.get(A[X]) || ""]) * 0.06 + nkRepEdge(e.people[U.trainer]) * 0.04;
       {
         let qe = e.people[D.get(A[X]) || ""];
         if (qe?.traits) {
@@ -29139,7 +29272,7 @@ function D4(e) {
     let m = new Set();
     e._raceId = o.id;
     let h = pR(e, o, c, u, n, (y) => vG(e, y, n, m));
-    if ((nkRollAdd(e, h), KA(e, h), L4(e, h, c, n), e6(e, o, h, n), YA(e, h, B), qR(e, h, B), XR(e, h, B), rN(e, h), pN(e, h, (y, f) => ue(e, y, f)), h.ours)) {
+    if ((nkPeopleInit(e), nkPeopleRace(e, h), nkRollAdd(e, h), KA(e, h), L4(e, h, c, n), e6(e, o, h, n), YA(e, h, B), qR(e, h, B), XR(e, h, B), rN(e, h), pN(e, h, (y, f) => ue(e, y, f)), h.ours)) {
       if (h.runners[0].ours) {
         let f = o.grade === "G1" ? 10 : /G[23]/.test(o.grade) ? 4 : /Listed|Stakes/.test(o.grade) ? 1.5 : 0.3;
         if (f) {
@@ -31465,6 +31598,22 @@ function g6({ st: e, pk: a, commit: n, close: t }) {
           }),
         ],
       }),
+      !s && (r.kind === "jockey" || r.kind === "trainer") &&
+        (() => {
+          nkPeopleInit(e);
+          let A = r.ref, T = nkRepInit(e, A), D = nkOutlook(e, A), I = nkBestHorse(A);
+          return p("div", { className: "card", children: [
+            p("div", { className: "small", children: ["Reputation: ", d("b", { children: nkRepWord(T) })] }),
+            d("div", { className: "bar", children: d("div", { style: { width: `${Math.round(T)}%` } }) }),
+            p("table", { className: "nkp", children: d("tbody", { children: [
+              p("tr", { children: [d("th", { children: "Career" }), p("td", { children: [A.cw || 0, " wins from ", A.cr || 0, r.kind === "jockey" ? " rides" : " runners"] })] }),
+              p("tr", { children: [d("th", { children: "Group 1" }), d("td", { children: A.cg1 || 0 })] }),
+              I && p("tr", { children: [d("th", { children: "Best horse" }), d("td", { children: d("b", { children: I }) })] }),
+            ] }) }),
+            D && d("div", { className: "small", children: D }),
+            d("div", { className: "small muted", children: "A bigger reputation means a small edge in tight finishes, slower decline with age, and more reason to keep going. Career figures count from the records on file." }),
+          ] });
+        })(),
       p("div", {
         className: "card",
         children: [
@@ -32004,7 +32153,7 @@ function k6({ onStart: e }) {
     className: "title",
     children: [
       d("h1", { children: "\uD83C\uDFC7 Racing Dynasty" }),
-      p("p", { className: "muted", children: ["v0.8 · build ", "31Dec-nk4"] }),
+      p("p", { className: "muted", children: ["v0.8 · build ", "31Dec-nk5"] }),
       Array.from({ length: B0 }, (c, u) => u + 1).map((c) => {
         let u = _l(c);
         return p(
