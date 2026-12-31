@@ -18968,6 +18968,14 @@ function FA(e, a, n) {
 }
 function Qf(e, a, n, t) {
   let r = FA(a, (e.h.talent ?? pl(e)) * gn(e, t, 0), n?.skill ?? 0.5);
+  {
+    let o = e.record || [], i = (s, l) => o.some((c) => c.grade === s && c.pos <= l),
+      s = i("G1", 1) ? 2.4 : i("G1", 3) || i("G2", 1) ? 1.8 : i("G2", 3) || i("G3", 1) ? 1.75 : i("G3", 3) || i("Listed", 1) ? 1.2 : o.some((l) => l.pos === 1 && !/maiden/i.test(l.race || "")) ? 0.3 : o.some((l) => l.pos === 1) ? -0.5 : -9;
+    if (s > r) r = s + 0.01;
+    let l = o.slice(-6);
+    if (o.length >= 6 && !o.some((c) => c.pos === 1)) r = Math.min(r, o.some((c) => c.pos <= 3) ? 0.1 : -0.7);
+    else if (l.length >= 6 && l.every((c) => c.pos > 4) && s < 1.7) r = Math.min(r, Math.max(s - 0.6, r - 0.7));
+  }
   if (r > 2.3) return { icon: "\uD83C\uDFC6", word: "G1 horse" };
   if (r > 1.7) return { icon: "⬆️", word: "Graded class" };
   if (r > 1.1) return { icon: "⬆️", word: "Stakes horse" };
@@ -25316,7 +25324,7 @@ function nkCardView({ st: e, race: a }) {
         return p("tr", { className: t.owner === "player" ? "ours" : "", children: [
           p("td", { children: [
             d("b", { children: d(On, { k: "horse", id: t.id, children: t.name }) }),
-            p("span", { className: "sub", children: [e.year - t.born, "yo · by ", t.sire, e.people[t.trainer] ? ` · ${e.people[t.trainer].name}` : ""] }),
+            p("span", { className: "sub", children: [e.year - t.born, "yo · by ", t.sire, e.people[t.trainer] ? " · " : "", e.people[t.trainer] ? d(On, { k: "person", id: t.trainer, children: e.people[t.trainer].name }) : null] }),
             o.length > 0 && p("span", { className: "sub", children: ["\uD83D\uDCDC ", o[0]] }),
             t.gear && nkGears[t.gear] && p("span", { className: "sub", children: [t.gearRuns?.[t.gear] ? "" : "First-time ", t.gearRuns?.[t.gear] ? nkGears[t.gear] : nkGears[t.gear].toLowerCase()] }),
             t.owner === "player" && (() => {
@@ -25324,6 +25332,7 @@ function nkCardView({ st: e, race: a }) {
               return A ? p("span", { className: "sub", children: ["⚔️ Meets ", A[0].name, " for the ", ["", "", "third", "fourth", "fifth", "sixth", "seventh"][A[1].n] || A[1].n + 1 + "th", " time (", A[1].aw === A[1].bw ? `level at ${A[1].aw}–${A[1].bw}` : A[1].aw > A[1].bw ? `leads ${A[1].aw}–${A[1].bw}` : `trails ${A[1].aw}–${A[1].bw}`, ")"] }) : null;
             })(),
             t.owner === "player" && n.length >= 8 && (() => { let A = nkStalls(e, a, n.map((T) => T.h), [])[n.findIndex((T) => T.h === t)], T = Math.ceil(n.length / 3); return A ? p("span", { className: "sub", children: ["Drawn ", A <= T ? "low" : A > n.length - T ? "high" : "in the middle", t.h.style ? ` · ${String(t.h.style).toLowerCase()}` : ""] }) : null; })(),
+            t.owner === "player" && e.settings.cheats && (e._lucky?.includes(t.id) ? d("span", { className: "sub", children: "\uD83C\uDF40 Lucky day is on" }) : d(nkCheatRow, { st: e, id: t.id, kinds: ["lucky"], commit: globalThis.__nkBump })),
             t.owner === "player" && p("span", { className: "sub", children: ["\uD83C\uDFA4 Pressure: ", nkPressWord(i), t.pressRuns >= 2 ? ` · ${nkPressTrait(t)}` : ""] }),
           ] }),
           d("td", { children: nkForm(t.record) }),
@@ -25435,7 +25444,7 @@ function nkHistory({ st: e, back: a }) {
     })(),
     (() => {
       let s = (e.plots || []).filter((l) => l.status === "open");
-      return o === e.year && s.length > 0 && p(ee, { children: [d("div", { className: "feedhdr", children: "Stories in progress" }), s.map((l) => p("div", { className: "feed", children: [d("span", { children: "\uD83D\uDCD6" }), p("div", { children: [d("b", { children: l.title }), l.chapters.slice(-3).map((c, u) => p("div", { className: "small muted", children: [c.y, ": ", c.t] }, u))] })] }, l.id))] });
+      return o === e.year && s.length > 0 && p(ee, { children: [d("div", { className: "feedhdr", children: "Stories in progress" }), s.map((l) => p("div", { className: "feed", children: [d("span", { children: "\uD83D\uDCD6" }), p("div", { children: [l.horseId && e.horses[l.horseId] ? d(On, { k: "horse", id: l.horseId, children: d("b", { children: l.title }) }) : d("b", { children: l.title }), l.chapters.slice(-3).map((c, u) => p("div", { className: "small muted", children: [c.y, ": ", c.t] }, u))] })] }, l.id))] });
     })(),
     (() => {
       let s = (e.saga || []).filter((l) => l.y === o);
@@ -25443,7 +25452,7 @@ function nkHistory({ st: e, back: a }) {
     })(),
     d("div", { className: "feedhdr", children: "Group 1 winners" }),
     (t[o] || []).length
-      ? p("table", { className: "nk", children: d("tbody", { children: (t[o] || []).sort((s, l) => s[0].localeCompare(l[0])).map(([s, l]) => p("tr", { className: l[6] ? "ours" : "", children: [d("td", { children: s }), p("td", { children: [d("b", { children: l[1] }), p("span", { className: "sub", children: ["by ", l[2]] })] })] }, s)) }) })
+      ? p("table", { className: "nk", children: d("tbody", { children: (t[o] || []).sort((s, l) => s[0].localeCompare(l[0])).map(([s, l]) => p("tr", { className: l[6] ? "ours" : "", children: [d("td", { children: s }), p("td", { children: [et(e).get(l[1]) ? d(On, { k: "horse", id: et(e).get(l[1]).id, children: d("b", { children: l[1] }) }) : d("b", { children: l[1] }), p("span", { className: "sub", children: ["by ", l[2]] })] })] }, s)) }) })
       : d("p", { className: "muted", children: "No big-race winners on record for this year." }),
     d("p", { className: "small muted", children: "Records begin with the horses still on file when this page was first opened, and every Group 1 from then on." }),
     d("h3", { children: "Hall of Fame" }),
@@ -27582,6 +27591,18 @@ function nkClassRace(e, a) {
     }
   } catch (n) {}
 }
+// ============ cheat buttons, wherever the thing they act on is shown ============
+function nkCheatRow({ st: e, kinds: a, id: n, sale: t, commit: r, seen: o }) {
+  if (!e.settings.cheats) return null;
+  let i = o ? e.cheatSeen?.[n] || [] : [];
+  return p("div", { style: { margin: "4px 0" }, children: [
+    p("div", { className: "row wrap", style: { gap: 6, alignItems: "center" }, children: [
+      p("span", { className: "small muted", children: ["\uD83C\uDF40 ", e.cheatPoints || 0] }),
+      a.map((s) => p("button", { className: "small ghost", disabled: (e.cheatPoints || 0) < pd[s].cost, onClick: (l) => { l.stopPropagation(); let c = Kl(e, s, s === "tip" ? void 0 : n, t); (W(c), r && r(e)); }, children: [pd[s].label, " (", pd[s].cost, ")"] }, s)),
+    ] }),
+    i.map((s, l) => d("div", { className: "small", children: s }, l)),
+  ] });
+}
 // ============ finding a trainer ============
 function nkAgentPlace(e, a) {
   let n = e.agent, t = n?.skill ?? 0.3, r = n?.name || "A bloodstock contact", o = new H((e.seed + nkHash(a.id) + e.week * 31 + e.year) >>> 0),
@@ -27725,10 +27746,10 @@ function nkDigest({ st: e }) {
   let s = (l) => ["", "1st", "2nd", "3rd"][l] || l + "th";
   return p("div", { className: "card", children: [
     d("b", { children: "\uD83D\uDCC5 This week" }),
-    a.length > 0 && p("div", { className: "small", style: { marginTop: 4 }, children: [d("span", { className: "muted", children: "Running: " }), a.slice(0, 5).map(([l, c], u) => p("span", { children: [u ? " · " : "", d("b", { children: l.name }), " ", nkRace(c.name), /^G[123]$/.test(c.grade) ? ` (${c.grade})` : ""] }, u)), a.length > 5 ? ` and ${a.length - 5} more` : ""] }),
-    n.length > 0 && p("div", { className: "small", style: { marginTop: 4 }, children: [d("span", { className: "muted", children: "Last week: " }), n.slice(0, 5).map(([l, c], u) => p("span", { children: [u ? " · " : "", d("b", { className: l.pos === 1 ? "pos" : "", children: l.name }), " ", s(l.pos), " ", nkRace(c.name)] }, u)), n.length > 5 ? ` and ${n.length - 5} more` : ""] }),
-    t.map((l) => p("div", { className: "small", style: { marginTop: 4 }, children: [d("span", { className: "muted", children: "Story: " }), d("b", { children: l.title }), ". ", l.chapters[l.chapters.length - 1].t] }, l.id)),
-    i && p("div", { className: "small", style: { marginTop: 4 }, children: [d("span", { className: "muted", children: "Needs you: " }), i] }),
+    a.length > 0 && p("div", { className: "small", style: { marginTop: 4 }, children: [d("span", { className: "muted", children: "Running: " }), a.slice(0, 5).map(([l, c], u) => p("span", { children: [u ? " · " : "", d(On, { k: "horse", id: l.id, children: d("b", { children: l.name }) }), " ", d(On, { k: "race", id: c.id, children: nkRace(c.name) }), /^G[123]$/.test(c.grade) ? ` (${c.grade})` : ""] }, u)), a.length > 5 ? ` and ${a.length - 5} more` : ""] }),
+    n.length > 0 && p("div", { className: "small", style: { marginTop: 4 }, children: [d("span", { className: "muted", children: "Last week: " }), n.slice(0, 5).map(([l, c], u) => p("span", { children: [u ? " · " : "", d(On, { k: "horse", id: l.horseId, children: d("b", { className: l.pos === 1 ? "pos" : "", children: l.name }) }), " ", s(l.pos), " ", d(On, { k: "race", id: c.id, children: nkRace(c.name) })] }, u)), n.length > 5 ? ` and ${n.length - 5} more` : ""] }),
+    t.map((l) => p("div", { className: "small", style: { marginTop: 4 }, children: [d("span", { className: "muted", children: "Story: " }), l.horseId && e.horses[l.horseId] ? d(On, { k: "horse", id: l.horseId, children: d("b", { children: l.title }) }) : d("b", { children: l.title }), ". ", l.chapters[l.chapters.length - 1].t] }, l.id)),
+    i && p("div", { className: "small", style: { marginTop: 4 }, children: [d("span", { className: "muted", children: "Needs you: " }), nkNT.length ? d(On, { k: "horse", id: nkNT[0].id, children: i }) : e.pendingInterview ? i : e.sales?.length ? d(On, { k: "more", id: "sale", children: i }) : /aims/.test(i) ? i : d(On, { k: "tab", id: "stable", children: i })] }),
   ] });
 }
 // ============ pace and draw ============
@@ -27897,6 +27918,7 @@ function nkCatalogue({ st: e, sale: a, L: n, close: t }) {
       : d("div", { className: "small muted", children: "Her first foal on file." }),
     y.length > 0 && p("div", { className: "small", children: ["Dam of Group 1 winner", y.length > 1 ? "s" : "", ": ", y.map((g) => `${g[1]} (${g[2]}, ${g[3]})`).join("; "), "."] }),
     p("div", { className: "small muted", style: { marginTop: 8 }, children: ["Agent: ", n.agent] }),
+    !n.sold && d(nkCheatRow, { st: e, id: r.id, sale: a.id, kinds: ["glimpse", "peek"], seen: !0, commit: globalThis.__nkBump }),
   ] }) });
 }
 function nkRingStory(e, a, n, t, r) {
@@ -29354,11 +29376,11 @@ var pd = {
   d1 = (e, a, n) => n[a.filter((t) => e > t).length];
 function R4(e) {
   let a = e.h;
-  return `Ability ${d1(a.talent, [0, 0.6, 1.3, 2], ["E", "D", "C", "B", "A"])} · trip ${a.distOpt < 1300 ? "sprinter" : a.distOpt < 1700 ? "miler" : a.distOpt < 2200 ? "middle distance" : "stayer"} · ${a.surface === "dirt" ? "dirt" : a.surface === "turf" ? "turf" : "either surface"} · soundness ${d1(a.soundness ?? 3000, [1900, 3200, 4500], ["fragile", "average", "sound", "iron"])} · temperament ${d1(a.temperament ?? 3000, [2300, 3800], ["hot", "steady", "kind"])}`;
+  return `Ability ${d1(a.speed != null ? Lu(a) : a.talent, [0, 0.6, 1.3, 2], ["E", "D", "C", "B", "A"])} · trip ${a.distOpt < 1300 ? "sprinter" : a.distOpt < 1700 ? "miler" : a.distOpt < 2200 ? "middle distance" : "stayer"} · ${a.surface === "dirt" ? "dirt" : a.surface === "turf" ? "turf" : "either surface"} · soundness ${d1(a.soundness ?? 3000, [1900, 3200, 4500], ["fragile", "average", "sound", "iron"])} · temperament ${d1(a.temperament ?? 3000, [2300, 3800], ["hot", "steady", "kind"])}`;
 }
 function M4(e) {
   let a = e.h;
-  return `Ability ${Math.round(50 + a.talent * 15)}/100 · best trip ${Math.round(a.distOpt / 100) * 100}m · speed ${Math.round((a.speed ?? 0) / 100)} · stamina ${Math.round((a.stamina ?? 0) / 100)} · kick ${Math.round((a.kick ?? 0) / 100)} · grit ${Math.round((a.grit ?? 0) / 100)} · soundness ${Math.round((a.soundness ?? 0) / 100)} (out of about 100)`;
+  return `Ability ${Math.round(50 + (a.speed != null ? Lu(a) : a.talent) * 15)}/100 · best trip ${Math.round(a.distOpt / 100) * 100}m · speed ${Math.round((a.speed ?? 0) / 100)} · stamina ${Math.round((a.stamina ?? 0) / 100)} · kick ${Math.round((a.kick ?? 0) / 100)} · grit ${Math.round((a.grit ?? 0) / 100)} · soundness ${Math.round((a.soundness ?? 0) / 100)} (out of about 100)`;
 }
 function Kl(e, a, n, t) {
   let r = pd[a];
@@ -29381,6 +29403,7 @@ function Kl(e, a, n, t) {
     case "glimpse": {
       if (!i) return "Pick a lot.";
       s = `\uD83D\uDC41️ ${R4(i)}`;
+      ((e.cheatSeen = e.cheatSeen || {}), (e.cheatSeen[i.id] = [...(e.cheatSeen[i.id] || []).filter((nkX) => !nkX.startsWith("\uD83D\uDC41")), s]));
       break;
     }
     case "peek": {
@@ -29389,14 +29412,16 @@ function Kl(e, a, n, t) {
       let l = t || "sale";
       if (((o.peeked = o.peeked || {}), o.peeked[l])) return "You already peeked at this sale.";
       ((o.peeked[l] = !0), (s = `\uD83D\uDD0D ${M4(i)}`));
+      ((e.cheatSeen = e.cheatSeen || {}), (e.cheatSeen[i.id] = [...(e.cheatSeen[i.id] || []), s]));
       break;
     }
     case "tip": {
       let l = (e.sales || []).find((u) => u.id === t) || (e.sales || [])[0];
       if (!l) return "No sale is open.";
-      let c = [...l.lots].filter((u) => !u.sold).sort((u, m) => m.horse.h.talent - m.reserve / 400000 - (u.horse.h.talent - u.reserve / 400000))[0];
+      let c = [...l.lots].filter((u) => !u.sold).sort((u, m) => Hi(m.horse) - m.reserve / 400000 - (Hi(u.horse) - u.reserve / 400000))[0];
       if (!c) return "Nothing left to tip.";
       s = `\uD83D\uDD75️ Scout: "Lot ${c.lot}, the ${c.horse.sex.toLowerCase()} by ${c.horse.sire}. Don't let it go."`;
+      l.nkTip = s;
       break;
     }
     case "smooth": {
@@ -32090,7 +32115,7 @@ function g6({ st: e, pk: a, commit: n, close: t }) {
             p("table", { className: "nkp", children: d("tbody", { children: [
               p("tr", { children: [d("th", { children: "Career" }), p("td", { children: [A.cw || 0, " wins from ", A.cr || 0, r.kind === "jockey" ? " rides" : " runners"] })] }),
               p("tr", { children: [d("th", { children: "Group 1" }), d("td", { children: A.cg1 || 0 })] }),
-              I && p("tr", { children: [d("th", { children: "Best horse" }), d("td", { children: d("b", { children: I }) })] }),
+              I && p("tr", { children: [d("th", { children: "Best horse" }), d("td", { children: et(e).get(String(I).split(" (")[0]) ? d(On, { k: "horse", id: et(e).get(String(I).split(" (")[0]).id, children: d("b", { children: I }) }) : d("b", { children: I }) })] }),
             ] }) }),
             D && d("div", { className: "small", children: D }),
             nkMemoOf(e, A.name).filter(Boolean).map((nkX, nkI) => d("div", { className: "small neg", children: nkX }, nkI)),
@@ -32195,10 +32220,15 @@ function V1() {
     [S, b] = O(null);
   ((K1.fn = (I, x) => {
     if (I === "horse") (b(null), l(x));
+    else if (I === "tab") (l(null), b(null), u(null), r(x));
+    else if (I === "more") (l(null), b(null), u(null), r("more"), f(x));
+    else if (I === "race") (l(null), b(null), u(x));
     else (l(null), b(x));
   }),
     (Jl = v));
-  let k = () => n((I) => I + 1),
+  let k = () => n((I) => I + 1);
+  globalThis.__nkBump = () => n((I) => I + 1);
+  let nkUnused0,
     G = (I) => {
       (zl(I), k());
     };
@@ -32638,7 +32668,7 @@ function k6({ onStart: e }) {
     className: "title",
     children: [
       d("h1", { children: "\uD83C\uDFC7 Racing Dynasty" }),
-      p("p", { className: "muted", children: ["v0.8 · build ", "31Dec-nk13"] }),
+      p("p", { className: "muted", children: ["v0.8 · build ", "01Jan-nk14"] }),
       Array.from({ length: B0 }, (c, u) => u + 1).map((c) => {
         let u = _l(c);
         return p(
@@ -33400,6 +33430,7 @@ function R6({ st: e, h: a, close: n, commit: t, openRace: r, pickRace: o }) {
       }),
       e.settings.debug && d(E3, { st: e, cat: "horses", id: a.id, commit: t }),
       d(nkNoTrainerBox, { st: e, h: a, commit: t }),
+      a.owner === "player" && !a.dead && d(nkCheatRow, { st: e, id: a.id, commit: t, kinds: a.role === "broodmare" ? ["fertile", "genes", ...(a.injury ? ["heal"] : [])] : a.retired || a.role ? (a.injury ? ["heal"] : []) : ["lucky", "jockey", ...(a.injury ? ["heal"] : [])] }),
       f && !a.role && d(nkGearBox, { st: e, h: a, commit: t }),
       f && !a.role && nkStringOn(e) &&
         d("button", {
@@ -33565,15 +33596,7 @@ function R6({ st: e, h: a, close: n, commit: t, openRace: r, pickRace: o }) {
                 p("button", { onClick: () => c(!0), children: ["\uD83C\uDFC7 Jockey", a.jockey && e.people[a.jockey] ? `: ${e.people[a.jockey].name.split(" ").pop()}` : ""] }),
                 i && d($3, { st: e, h: a, close: () => s(!1), commit: t }),
                 l && d(MO, { st: e, h: a, close: () => c(!1), commit: t }),
-                e.settings.cheats &&
-                  p("button", {
-                    onClick: () => {
-                      let A = C5(e, a.id);
-                      if (A) W(A);
-                      t(e);
-                    },
-                    children: ["\uD83C\uDF40 Lucky Day (2) · ", e.cheatPoints, " pts"],
-                  }),
+
                 d("button", {
                   onClick: () =>
                     ae(
@@ -33923,6 +33946,7 @@ function B6({ st: e, open: a, commit: n, q: t = "" }) {
                 d("div", { className: "small muted", children: h.bookPol === "small" ? "Fewer mares and less income now, but he stays exclusive and holds his value for longer." : h.bookPol === "large" ? "More mares and more income now, but his value fades faster and a big book can leave him tired and less fertile the next season." : "The stud manager fills the book to suit the fee." }),
                 h.tired && d("div", { className: "small neg", children: "Tired from last season's book: fewer mares in foal this year." }),
               ] }),
+              !h.pensioned && h.owner === "player" && d(nkCheatRow, { st: e, id: h.id, commit: n, kinds: ["studboost"] }),
               !h.pensioned && d(M6, { st: e, s: h, commit: n }),
               !h.pensioned &&
                 d("button", {
@@ -36784,6 +36808,7 @@ function oO({ st: e, commit: a, back: n }) {
           p("div", {
             className: "small muted",
             children: [
+              "Every cheat also has a button where you would use it: on the horse's page, the stallion card, each sale lot, the race card and next to Haggle. ",
               "You have ",
               d("b", { children: e.cheatPoints || 0 }),
               " cheat points. With cheats on you earn them from milestones: a first G1, Horse of the Year, World's Best Racehorse and so on. Glimpse, Peek and Scout's tip are also on every auction lot; the Alarm clock is on your race results.",
@@ -41422,6 +41447,7 @@ function VO({ st: e, commit: a, back: n }) {
               ),
           ],
         }),
+      e.settings.cheats && p("div", { className: "card", children: [d(nkCheatRow, { st: e, id: void 0, sale: s.id, commit: a, kinds: ["tip"] }), s.nkTip && d("div", { className: "small", children: s.nkTip })] }),
       s.lots.map((c) =>
         p(
           "div",
@@ -41449,6 +41475,7 @@ function VO({ st: e, commit: a, back: n }) {
                 : p(ee, { children: [c.horse.breeze ? d("b", { children: `⏱ breezed ${c.horse.breeze}s · ` }) : null, Ct(c.horse, e.year), " by ", c.horse.sire, " × ", c.horse.dam, " (", c.horse.damsire, ")"] }),
               c.horse.nick && p("div", { className: "small", children: ["⭐ ", c.horse.nick, " nick"] }),
               p("div", { className: "muted", children: ["Agent ", c.agent, " · Vet: ", c.vet, " · Est. ", L(c.reserve)] }),
+              !c.sold && d(nkCheatRow, { st: e, id: c.horse.id, sale: s.id, commit: a, kinds: ["glimpse", "peek"], seen: !0 }),
               c.sold
                 ? d("div", { className: "muted", children: d("b", { children: c.result }) })
                 : Dn(e) && (c.horse.sex === "Filly" || c.horse.sex === "Mare")
