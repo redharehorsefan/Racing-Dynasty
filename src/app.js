@@ -25417,6 +25417,10 @@ function nkHistory({ st: e, back: a }) {
       return l.length > 0 && p(ee, { children: [d("div", { className: "feedhdr", children: "Champions" }), l.map(([c, u], m) => p("div", { className: "formrow" + (u.ours ? " mine" : ""), children: [p("span", { children: [d("b", { children: u.name }), u.owner ? ` (${u.owner})` : ""] }), p("span", { className: "muted small", children: [u.award, c ? ` · ${c}` : ""] })] }, m))] });
     })(),
     (() => {
+      let s = (e.plots || []).filter((l) => l.status === "open");
+      return o === e.year && s.length > 0 && p(ee, { children: [d("div", { className: "feedhdr", children: "Stories in progress" }), s.map((l) => p("div", { className: "feed", children: [d("span", { children: "\uD83D\uDCD6" }), p("div", { children: [d("b", { children: l.title }), l.chapters.slice(-3).map((c, u) => p("div", { className: "small muted", children: [c.y, ": ", c.t] }, u))] })] }, l.id))] });
+    })(),
+    (() => {
       let s = (e.saga || []).filter((l) => l.y === o);
       return s.length > 0 && p(ee, { children: [d("div", { className: "feedhdr", children: "Chronicle" }), s.map((l, c) => p("div", { className: "feed", children: [d("span", { children: l.i }), d("div", { children: l.t })] }, c))] });
     })(),
@@ -27542,6 +27546,74 @@ function ZR(e) {
     e.races.find((n) => n.circuit === e.circuit && n.grade === "G1" && /Derby/.test(n.name))
   );
 }
+// more storylines on the same rails: unbeaten runs, Triple Crown and Tiara bids, family quests
+function nkPlots(e, a, n) {
+  let t = a.race, r = (o) => +(String(o || "").match(/(\d{4})/)?.[1] || 0);
+  for (let o of a.runners.filter((i) => i.ours)) {
+    let i = e.horses[o.horseId];
+    if (!i) continue;
+    let s = i.record.filter((c) => !(c.race === t.name && r(c.date) === e.year)), l = s.filter((c) => c.pos === 1).length;
+    // unbeaten
+    if (o.pos === 1 && s.length >= 2 && l === s.length && !(i.bgStarts > (i.bgWins || 0)) && !w0(e, "unbeaten", i.id))
+      Po(e, "unbeaten", `${i.name}: unbeaten`, `${s.length + 1} from ${s.length + 1} after the ${t.name}.`, { horseId: i.id, n: s.length + 1 }, n);
+    else
+      for (let c of vn(e).filter((u) => u.kind === "unbeaten" && u.horseId === i.id))
+        if (o.pos === 1) ((c.n = (c.n || s.length) + 1), Ul(c, e, `${t.name}: ${c.n} from ${c.n}.`));
+        else Ja(e, c, "lost", `Beaten for the first time: ${Zi(o.pos)} in the ${t.name}, after ${c.n || l} straight wins.`, n);
+    // Triple Crown and Tiara bids
+    try {
+      for (let c of xl(e, i)) {
+        if (!c.cr.races.includes(t.name)) continue;
+        let u = new Set(c.cr.races.filter((h) => i.record.some((y) => y.race === h && y.pos === 1 && r(y.date) === e.year)));
+        if (o.pos === 1) u.add(t.name);
+        let m = vn(e).find((h) => h.kind === "crown" && h.horseId === i.id && h.target === c.cr.name);
+        if (o.pos === 1 && !m && u.size < c.cr.races.length) Po(e, "crown", `${i.name} and the ${c.cr.name}`, `${i.name} wins the ${t.name}. ${u.size} of ${c.cr.races.length}.`, { horseId: i.id, target: c.cr.name }, n);
+        else if (m && o.pos === 1 && u.size >= c.cr.races.length) Ja(e, m, "won", `${i.name} wins the ${t.name} and completes the ${c.cr.name}.`, n, 60);
+        else if (m && o.pos === 1) Ul(m, e, `${t.name} won: ${u.size} of ${c.cr.races.length}.`);
+        else if (m) Ja(e, m, "lost", `${Zi(o.pos)} in the ${t.name}. The ${c.cr.name} bid is over.`, n);
+      }
+    } catch (c) {}
+    // family quests
+    for (let c of vn(e).filter((u) => u.kind === "legacy" && u.horseId === i.id && u.target === t.name))
+      if (o.pos === 1) Ja(e, c, "won", `${i.name} wins the ${t.name}, and the family has done it again.`, n, 15);
+      else Ja(e, c, "lost", `${Zi(o.pos)} in the ${t.name}. The family will have to wait.`, n);
+  }
+}
+function nkPlotsWeekly(e) {
+  for (let a of e.plans) {
+    let n = e.horses[a.horseId], t = e.races.find((r) => r.id === a.raceId);
+    if (!n || !t || n.owner !== "player" || !/^G[123]$/.test(t.grade) || t.week < e.week || t.week - e.week > 2) continue;
+    if (ld(e).some((r) => r.kind === "legacy" && r.horseId === n.id && r.target === t.name && ((r.since / 52) | 0) === e.year)) continue;
+    let r = nkLegacy(e, n, t).filter((o) => !/^won this/.test(o));
+    if (r.length) Po(e, "legacy", `${n.name} and the ${t.name}`, `${r[0][0].toUpperCase()}${r[0].slice(1)}. Can ${n.name} do the same?`, { horseId: n.id, target: t.name });
+  }
+  for (let a of vn(e).filter((n) => n.kind === "legacy")) if (!e.plans.some((n) => n.horseId === a.horseId && e.races.some((t) => t.id === n.raceId && t.name === a.target)) && !e.races.some((n) => n.name === a.target && n.week >= e.week)) ((a.status = "faded"), (a.closedWeek = es(e)), Ul(a, e, "Did not run."));
+}
+// questions that remember what came before
+function nkCallback(e, a, n, t, r) {
+  let o = a.race, i = (l) => +(String(l || "").match(/(\d{4})/)?.[1] || 0), s = [];
+  let l = vn(e).find((h) => h.kind === "unbeaten" && h.horseId === t.id), c = ld(e).find((h) => h.kind === "unbeaten" && h.horseId === t.id && h.closedWeek === es(e));
+  if (r && l && (l.n || 0) >= 4) s.push(`That's ${l.n} from ${l.n}. Is there a horse alive who can beat ${t.name}?`);
+  if (!r && c) s.push(`The unbeaten record is gone after ${c.n || "all those"} wins. How hard is that to take?`);
+  let u = vn(e).find((h) => h.kind === "crown" && h.horseId === t.id);
+  if (r && u) { let h = xl(e, t).find((y) => y.cr.name === u.target); if (h?.next) s.push(`The ${u.target} is on. Can ${t.name} finish the job in the ${h.next}?`); }
+  let m = nkLegacy(e, t, o).filter((h) => !/^won this/.test(h));
+  if (m.length) s.push(r ? `${m[0][0].toUpperCase()}${m[0].slice(1)}. Was that on your mind today?` : `${m[0][0].toUpperCase()}${m[0].slice(1)}, but ${t.name} could not follow. Does the family name weigh on ${/Filly|Mare/.test(t.sex) ? "her" : "him"}?`);
+  let h = t.record.find((y) => y.race === o.name && i(y.date) === e.year - 1);
+  if (h && r && h.pos > 1) s.push(`Last year ${t.name} was only ${Zi(h.pos)} in this race. What changed?`);
+  if (h && !r && h.pos === 1) s.push(`${t.name} won this a year ago and was only ${Zi(n.pos)} today. Is ${/Filly|Mare/.test(t.sex) ? "she" : "he"} the same horse?`);
+  for (let y of a.runners) {
+    if (y.ours || y.pos > 3) continue;
+    let f = nkH2H(e, t.name, y.name);
+    if (!f || f.n < 3) continue;
+    if (r) s.push(`That makes it ${f.aw}–${f.bw} against ${y.name}. Is the argument settled?`);
+    else if (y.pos < n.pos) s.push(`${y.name} has now beaten ${t.name} ${f.bw} time${f.bw === 1 ? "" : "s"} in ${f.n} meetings. Is ${/Filly|Mare/.test(t.sex) ? "she" : "he"} simply second best?`);
+    break;
+  }
+  let y = (e.press?.promises || []).filter((f) => f.status === "broken").slice(-1)[0];
+  if (!r && y && y.text) s.push(`You told us "${String(y.text).slice(0, 70)}" and it didn't happen. Now this. Why should the public keep believing you?`);
+  return s;
+}
 function e5(e, a, n) {
   let t = a.race,
     r = ["G1", "G2", "G3", "Listed", "Stakes"].includes(t.grade);
@@ -27662,7 +27734,9 @@ function n5(e, a, n) {
     N = l ? e.owners[l.owner]?.name : void 0,
     w = l?.name,
     C;
-  if (o && s?.kind === "bargain") C = `${y.name} cost next to nothing and keeps beating the expensive ones. What's the secret?`;
+  let nkQ = f ? nkCallback(e, a, y, f, !!o) : [];
+  if (nkQ.length && n.chance(0.75)) C = n.pick(nkQ);
+  else if (o && s?.kind === "bargain") C = `${y.name} cost next to nothing and keeps beating the expensive ones. What's the secret?`;
   else if (o && s?.kind === "derby" && e.races.some((T) => T.name === s.target && T.week > e.week)) C = `That's another big step towards the ${s.target}. Is ${y.name} the one to beat now?`;
   else if (o && l) C = `You finally had ${w} behind you today. What does that mean to you?`;
   else if (o && s?.kind === "comeback") C = `After everything ${y.name} has been through, how does this feel?`;
@@ -29310,7 +29384,7 @@ function D4(e) {
           Co(e, f, void 0, 0, B);
         }
       }
-      (jN(e, h, B), TN(e, h, B), e5(e, h, B), n5(e, h, n), BN(e, h, B), Tb(e, B));
+      (jN(e, h, B), TN(e, h, B), e5(e, h, B), nkPlots(e, h, B), n5(e, h, n), BN(e, h, B), Tb(e, B));
     }
     (vC(e, h, B), QN(e, h, B), RR(e, h, B), SG(e, h, n, B), wG(e, h), nG(e, h, n, B));
     for (let y of e._broke || []) B(e, "\uD83D\uDC94", y);
@@ -32184,7 +32258,7 @@ function k6({ onStart: e }) {
     className: "title",
     children: [
       d("h1", { children: "\uD83C\uDFC7 Racing Dynasty" }),
-      p("p", { className: "muted", children: ["v0.8 · build ", "31Dec-nk7"] }),
+      p("p", { className: "muted", children: ["v0.8 · build ", "31Dec-nk8"] }),
       Array.from({ length: B0 }, (c, u) => u + 1).map((c) => {
         let u = _l(c);
         return p(
@@ -41247,6 +41321,7 @@ function nkWeekly(e) {
   if (e.nkWk === a) return;
   e.nkWk = a;
   nkDedupeMares(e);
+  try { nkPlotsWeekly(e); } catch (n) {}
   if (e.obitV !== 1) { e.obitV = 1; for (let n of Object.values(e.horses)) if (n.dead) n.obit = 1; }
   for (let n of Object.values(e.horses)) {
     if (!n.dead || n.obit) continue;
