@@ -25122,7 +25122,160 @@ function Ua(e, a, n, t) {
   if (e.lastRun != null && t + n * 52 - e.lastRun < (ra(o.circuit, "welfare") ? 4 : 3)) return !1;
   return !0;
 }
+// The field for a race is declared when its card is first opened in the week before; on the day those horses run,
+// minus any that have gone wrong since.
 function hR(e, a, n, t) {
+  let r = e.cards?.[a.id];
+  if (r && r.yr === e.year && a.badge !== "Match") {
+    delete e.cards[a.id];
+    let o = new Set(n.map((l) => l.id)), i = [...n], s = [];
+    for (let l of r.ids) {
+      let c = e.horses[l];
+      if (!c || o.has(l) || c.owner === "player") continue;
+      if (c.injury || c.retired || c.dead) { s.push(`${c.name} (withdrawn)`); continue; }
+      if (i.length >= Math.max(n.length, a.maxField || 18)) break;
+      (i.push(c), o.add(l));
+    }
+    if (i.length >= Math.min(5, r.ids.length)) return { field: i, scratches: s };
+    n = i;
+  }
+  return hR0(e, a, n, t);
+}
+function nkCard(e, a) {
+  if (a.week < e.week || a.week - e.week > 1 || e.results[a.id] || a.badge === "Match") return null;
+  e.cards = e.cards || {};
+  let n = e.cards[a.id];
+  if (!n || n.yr !== e.year) {
+    for (let r of Object.keys(e.cards)) if (e.cards[r].yr !== e.year || e.cards[r].wk < e.week - 2) delete e.cards[r];
+    let t = e.plans.filter((r) => r.raceId === a.id).map((r) => e.horses[r.horseId]).filter((r) => r && !r.injury && !r.retired && !r.dead);
+    for (let r of e.bigCast?.[a.id] || []) { let o = e.horses[r]; if (o && o.owner !== "player" && !o.injury && !t.includes(o)) t.push(o); }
+    let r;
+    try { r = hR0(e, a, t, new H((e.seed + nkHash(a.id) + e.year * 7919) >>> 0)); } catch (o) { return null; }
+    if (!r || r.field.length < 3) return null;
+    n = e.cards[a.id] = { yr: e.year, wk: e.week, ids: r.field.filter((o) => o.owner !== "player").map((o) => o.id) };
+  }
+  let t = e.plans.filter((r) => r.raceId === a.id).map((r) => e.horses[r.horseId]).filter((r) => r && r.owner === "player"),
+    r = [...t, ...n.ids.map((o) => e.horses[o]).filter((o) => o && !o.retired && !o.dead && !o.injury && !t.includes(o))],
+    o = r.map((l) => { let c = (Mo(l, a, e.year, e.week, "Good") + (VN(l) || 0)) * 2.6; return Number.isFinite(c) ? c : 0; }),
+    i = Math.max(...o), s = o.map((l) => Math.exp(l - i)), l = s.reduce((c, u) => c + u, 0);
+  return r.map((c, u) => ({ h: c, p: s[u] / l })).sort((c, u) => u.p - c.p);
+}
+function nkCardView({ st: e, race: a }) {
+  let n = nkCard(e, a);
+  if (!n) return null;
+  return p(ee, { children: [
+    d("h3", { children: "Race card" }),
+    p("table", { className: "nk", children: [
+      d("thead", { children: p("tr", { children: [d("th", { children: "Horse" }), d("th", { children: "Last runs" }), d("th", { className: "r", children: "Odds" })] }) }),
+      d("tbody", { children: n.map(({ h: t, p: r }) => {
+        let o = nkLegacy(e, t, a), i = t.owner === "player" ? nkPressure(e, t, a) : 0;
+        return p("tr", { className: t.owner === "player" ? "ours" : "", children: [
+          p("td", { children: [
+            d("b", { children: d(On, { k: "horse", id: t.id, children: t.name }) }),
+            p("span", { className: "sub", children: [e.year - t.born, "yo · by ", t.sire, e.people[t.trainer] ? ` · ${e.people[t.trainer].name}` : ""] }),
+            o.length > 0 && p("span", { className: "sub", children: ["\uD83D\uDCDC ", o[0]] }),
+            t.owner === "player" && p("span", { className: "sub", children: ["\uD83C\uDFA4 Pressure: ", nkPressWord(i), t.pressRuns >= 2 ? ` · ${nkPressTrait(t)}` : ""] }),
+          ] }),
+          d("td", { children: nkForm(t.record) }),
+          d("td", { className: "r", style: { color: "var(--bad)", fontWeight: 700 }, children: uR(r).label }),
+        ] }, t.id);
+      }) }),
+    ] }),
+    d("div", { className: "small muted", children: a.week > e.week ? "Declared runners with forecast odds. Late withdrawals can still happen; your own entries can change until the race." : "Today's runners with forecast odds." }),
+  ] });
+}
+
+// ============ pressure ============
+function nkPressure(e, a, n) {
+  let t = (a.rhype ?? 0) * 0.55 + (n.grade === "G1" ? 22 : n.grade === "G2" ? 9 : n.grade === "G3" ? 4 : 0);
+  if (a.owner === "player") t += Math.min(16, nkLegacy(e, a, n).length * 8) + ((e.press?.promises || []).some((r) => r.status === "open" && r.horseId === a.id && r.target === n.name) ? 12 : 0);
+  return Math.max(0, Math.min(100, Math.round(t)));
+}
+function nkPressWord(e) { return e >= 65 ? "crushing" : e >= 45 ? "heavy" : e >= 25 ? "building" : "quiet"; }
+function nkPressTrait(e) { let a = e.h.temperament ?? 3000, n = a > 1.5 ? (a - 3000) / 1100 : (a - 0.5) * 4; return n >= 0.6 ? "thrives on the big day" : n <= -0.6 ? "gets wound up on the big day" : "copes with the big day"; }
+
+// ============ roll of honour and family history ============
+function nkRollOf(e) {
+  let a = (e.roll = e.roll || {});
+  if (e.rollV !== 1) {
+    e.rollV = 1;
+    for (let n of Object.values(e.horses))
+      for (let t of n.record || []) {
+        if (t.pos !== 1 || (t.grade !== "G1" && !(n.owner === "player" && /^G[23]$/.test(t.grade)))) continue;
+        let r = +(String(t.date || "").match(/(\d{4})/)?.[1] || 0), o = nkRace(t.race);
+        if (!r || !o) continue;
+        let i = (a[o] = a[o] || []);
+        if (!i.some((s) => s[0] === r)) i.push([r, n.name, n.sire, n.dam, t.jockey || "", e.people[n.trainer]?.name || "", n.owner === "player" ? 1 : 0, n.damsire || ""]);
+      }
+    for (let n of Object.values(a)) n.sort((t, r) => t[0] - r[0]);
+  }
+  return a;
+}
+function nkLegacy(e, a, n) {
+  let t = nkRollOf(e)[nkRace(n.name)] || [], r = [];
+  for (let o of t) {
+    if (o[1] === a.name) r.push(`won this in ${o[0]}`);
+    else if (o[1] === a.sire) r.push(`${/Filly|Mare/.test(a.sex) ? "her" : "his"} sire ${o[1]} won this in ${o[0]}`);
+    else if (o[1] === a.dam) r.push(`${/Filly|Mare/.test(a.sex) ? "her" : "his"} dam ${o[1]} won this in ${o[0]}`);
+    else if (o[1] === a.damsire) r.push(`${/Filly|Mare/.test(a.sex) ? "her" : "his"} damsire ${o[1]} won this in ${o[0]}`);
+    else if (o[3] && o[3] === a.dam && o[7] === (a.damsire || "")) r.push(`out of the same mare as ${o[1]}, who won this in ${o[0]}`);
+  }
+  return r;
+}
+function nkRollAdd(e, a) {
+  try {
+    let n = a.race, t = a.runners[0], r = t && e.horses[t.horseId];
+    if (!r || !n || (n.grade !== "G1" && !(t.ours && /^G[23]$/.test(n.grade)))) return;
+    let o = nkRollOf(e), i = nkRace(n.name), s = nkLegacy(e, r, n).filter((c) => !/^won this/.test(c)), l = (o[i] = o[i] || []);
+    if (s.length) {
+      z(e, "\uD83D\uDCDC", `History repeats in the ${i}: ${r.name} wins it, and ${s[0]}.`);
+      r.rhype = Math.max(0, Math.min(100, (r.rhype ?? 0) + 6));
+    }
+    let c = l.filter((u) => u[1] === r.name).length;
+    if (c >= 1 && n.grade === "G1") z(e, "\uD83D\uDCDC", `${r.name} wins the ${i} for the ${["", "second", "third", "fourth", "fifth"][c] || c + 1 + "th"} time.`);
+    if (!l.some((u) => u[0] === e.year)) l.push([e.year, r.name, r.sire, r.dam, t.jockey || "", e.people[r.trainer]?.name || "", t.ours ? 1 : 0, r.damsire || ""]);
+  } catch (n) {}
+}
+function nkPastWinners({ st: e, race: a }) {
+  let n = (nkRollOf(e)[nkRace(a.name)] || []).filter((r) => r[0] < e.year || e.results[a.id]).slice(-15).reverse();
+  if (!n.length) return null;
+  let t = n.filter((r) => r[6]).length;
+  return p(ee, { children: [
+    d("h3", { children: "Past winners" }),
+    p("table", { className: "nk", children: [
+      d("thead", { children: p("tr", { children: [d("th", { children: "Year" }), d("th", { children: "Winner" }), d("th", { children: "Jockey / trainer" })] }) }),
+      d("tbody", { children: n.map((r) => p("tr", { className: r[6] ? "ours" : "", children: [
+        d("td", { className: "dt", children: r[0] }),
+        p("td", { children: [d("b", { children: r[1] }), p("span", { className: "sub", children: ["by ", r[2], r[3] ? ` out of ${r[3]}` : ""] })] }),
+        p("td", { className: "small", children: [r[4], r[4] && r[5] ? " / " : "", r[5]] }),
+      ] }, r[0])) }),
+    ] }),
+    t > 0 && p("div", { className: "small muted", children: ["Your colours have won ", t, " of the last ", n.length, "."] }),
+  ] });
+}
+// year-by-year history of the racing world: award winners and the big races
+function nkHistory({ st: e, back: a }) {
+  let n = nkRollOf(e), t = {};
+  for (let [i, s] of Object.entries(n)) for (let l of s) (t[l[0]] = t[l[0]] || []).push([i, l]);
+  let r = [...new Set([...Object.keys(t), ...Object.keys(e.awards || {})].map(Number))].filter((i) => i <= e.year).sort((i, s) => s - i),
+    [o, i] = O(r[0]);
+  return p("div", { children: [
+    d("button", { className: "ghost", onClick: a, children: "← Back" }),
+    d("h3", { children: "\uD83D\uDCDC History" }),
+    d("div", { className: "months", children: r.map((s) => d("button", { className: o === s ? "on" : "", onClick: () => i(s), children: s }, s)) }),
+    (() => {
+      let s = e.awards?.[o], l = [];
+      for (let c of s?.cer || []) for (let u of c.list || []) if (/Horse of the Year|World's Best|Racehorse of the Year/i.test(u.award)) l.push([c.name || c.circuit || "", u]);
+      return l.length > 0 && p(ee, { children: [d("div", { className: "feedhdr", children: "Champions" }), l.map(([c, u], m) => p("div", { className: "formrow" + (u.ours ? " mine" : ""), children: [p("span", { children: [d("b", { children: u.name }), u.owner ? ` (${u.owner})` : ""] }), p("span", { className: "muted small", children: [u.award, c ? ` · ${c}` : ""] })] }, m))] });
+    })(),
+    d("div", { className: "feedhdr", children: "Group 1 winners" }),
+    (t[o] || []).length
+      ? p("table", { className: "nk", children: d("tbody", { children: (t[o] || []).sort((s, l) => s[0].localeCompare(l[0])).map(([s, l]) => p("tr", { className: l[6] ? "ours" : "", children: [d("td", { children: s }), p("td", { children: [d("b", { children: l[1] }), p("span", { className: "sub", children: ["by ", l[2]] })] })] }, s)) }) })
+      : d("p", { className: "muted", children: "No big-race winners on record for this year." }),
+    d("p", { className: "small muted", children: "Records begin with the horses still on file when this page was first opened, and every Group 1 from then on." }),
+  ] });
+}
+function hR0(e, a, n, t) {
   if (a.badge === "Match") return { field: n, scratches: [] };
   let { year: r, week: o } = e,
     [i, s] = El[a.grade],
@@ -25387,6 +25540,16 @@ function pR(e, a, n, t, r, o) {
         if ((e.loyalty?.[U.trainer] ?? 50) < 25) de -= 0.05;
         let qe = D.get(A[X]);
         de += ((e.loyalty?.[qe] ?? 50) - 50) / 1000 + ((U.groom?.bond ?? 0) >= 60 ? 0.02 : 0) + (e.staff?.trainer?.personId === U.trainer ? 0.03 : 0);
+      }
+      {
+        let qe = nkPressure(e, U, a);
+        if (qe >= 45) {
+          let zr = Math.max(-0.25, Math.min(0.25, Y(U.h.temperament) * 1.2 * ((qe - 30) / 100)));
+          if ((e.people[D.get(A[X]) || ""]?.traits || []).includes("cool") && zr < 0) zr *= 0.5;
+          de += zr;
+          if (!V[X]) V[X] = zr <= -0.08 ? "boiled over before the start" : zr >= 0.08 ? "rose to the occasion" : "";
+          if (U.owner === "player") U.pressRuns = (U.pressRuns || 0) + 1;
+        }
       }
       if (b === "fast") de += U.h.style === "Closer" ? 0.15 : U.h.style === "Front-runner" ? -0.15 : 0;
       if (b === "slow") de += U.h.style === "Front-runner" ? 0.18 : U.h.style === "Closer" ? -0.12 : 0;
@@ -28976,7 +29139,7 @@ function D4(e) {
     let m = new Set();
     e._raceId = o.id;
     let h = pR(e, o, c, u, n, (y) => vG(e, y, n, m));
-    if ((KA(e, h), L4(e, h, c, n), e6(e, o, h, n), YA(e, h, B), qR(e, h, B), XR(e, h, B), rN(e, h), pN(e, h, (y, f) => ue(e, y, f)), h.ours)) {
+    if ((nkRollAdd(e, h), KA(e, h), L4(e, h, c, n), e6(e, o, h, n), YA(e, h, B), qR(e, h, B), XR(e, h, B), rN(e, h), pN(e, h, (y, f) => ue(e, y, f)), h.ours)) {
       if (h.runners[0].ours) {
         let f = o.grade === "G1" ? 10 : /G[23]/.test(o.grade) ? 4 : /Listed|Stakes/.test(o.grade) ? 1.5 : 0.3;
         if (f) {
@@ -31841,7 +32004,7 @@ function k6({ onStart: e }) {
     className: "title",
     children: [
       d("h1", { children: "\uD83C\uDFC7 Racing Dynasty" }),
-      p("p", { className: "muted", children: ["v0.8 · build ", "31Dec-nk3"] }),
+      p("p", { className: "muted", children: ["v0.8 · build ", "31Dec-nk4"] }),
       Array.from({ length: B0 }, (c, u) => u + 1).map((c) => {
         let u = _l(c);
         return p(
@@ -32586,6 +32749,7 @@ function R6({ st: e, h: a, close: n, commit: t, openRace: r, pickRace: o }) {
             p("div", { className: "small", children: [A.cr.fillies ? "\uD83D\uDC8E" : "\uD83D\uDC51", " ", A.cr.name, ": ", A.won.length, " of ", A.cr.races.length, " won. Next: the ", A.next, "."] }, A.cr.name),
           ),
       (a.rhype ?? 0) >= 1 && p("div", { className: "small", children: [Ub(a.rhype), d("div", { className: "bar", children: d("div", { style: { width: `${a.rhype}%`, background: "#f97316" } }) })] }),
+      a.pressRuns >= 2 && p("div", { className: "small", children: ["\uD83C\uDFA4 Under pressure: ", nkPressTrait(a), "."] }),
       p("div", { className: "small muted", children: [m ? `Trainer in the media: ${jb(Pb(e, m.id))}` : "", a.jockey && e.people[a.jockey] ? ` · Jockey: ${jb(Pb(e, a.jockey))}` : ""] }),
       p("div", {
         className: "muted",
@@ -33646,7 +33810,9 @@ function H6({ st: e, race: a, close: n, commit: t }) {
         return l ? p("div", { className: "card small", children: [p("b", { children: ["\uD83C\uDFDF️ ", a.course] }), p("div", { children: ["The track: ", l.shape, "."] }), p("div", { className: "muted", children: ["Suits ", l.suits, "."] })] }) : null;
       })(),
       d(Z6, { st: e, race: a, commit: t }),
+      d(nkCardView, { st: e, race: a }),
       d(I6, { st: e, race: a }),
+      d(nkPastWinners, { st: e, race: a }),
       s && p("p", { children: ["✅ Run. Winner: ", d("b", { children: s.runners[0].name }), " (", s.runners[0].ownerName, ")"] }),
       i && p("p", { className: "muted", children: ["Last year: ", i.runners[0].name, " (", i.runners[0].ownerName, ")"] }),
       a.week >= e.week &&
@@ -34237,6 +34403,7 @@ function j6({ st: e, commit: a, quit: n, openHorse: t, view: r, setView: o }) {
   if (r === "offers") return d(TO, { st: e, commit: a, back: () => o("menu") });
   if (r === "stables") return d(xO, { st: e, commit: a, back: () => o("menu") });
   if (r === "debug") return d(qO, { st: e, commit: a, back: () => o("menu"), openHorse: t });
+  if (r === "history") return d(nkHistory, { st: e, back: () => o("menu") });
   if (r === "ledger")
     return p("div", {
       children: [
@@ -34296,6 +34463,7 @@ function j6({ st: e, commit: a, quit: n, openHorse: t, view: r, setView: o }) {
       d("button", { onClick: () => o("stats"), children: "\uD83D\uDCCA Statistics" }),
       d("button", { onClick: () => o("trophy"), children: "\uD83C\uDFC6 Trophy room" }),
       d("button", { onClick: () => o("dynasty"), children: "\uD83C\uDF33 Dynasty tree" }),
+      d("button", { onClick: () => o("history"), children: "\uD83D\uDCDC History" }),
       d("button", { onClick: () => o("press"), children: "\uD83D\uDCE3 Press office" }),
       d("div", { className: "menuhd", children: "Your world" }),
       d("button", { onClick: () => o("ownership"), children: "\uD83C\uDFE2 Ownership & clubs" }),
