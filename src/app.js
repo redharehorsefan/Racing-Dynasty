@@ -14388,7 +14388,7 @@ function nkProspects(e, a) {
   if (i) l += 2;
   return { shift: l, star: o >= 1 ? r : null, kid: i, parent: s };
 }
-function nkCareerText(e) { return ` ${e.cw || 0} winners${e.cg1 ? `, ${e.cg1} at the top level` : ""}${nkBestHorse(e) ? `; best horse ${nkBestHorse(e)}` : ""}.`; }
+function nkCareerText(e) { return !e.cw ? "" : ` ${e.cw} winner${e.cw === 1 ? "" : "s"}${e.cg1 ? `, ${e.cg1} at the top level` : ""}${nkBestHorse(e) ? `; best horse ${nkBestHorse(e)}` : ""}.`; }
 function nkOutlook(e, a) {
   if (a.retired) return "Retired.";
   let n = e.year - (a.born || e.year - 35), t = (fu[a.role] || fu.trainer).retire, r = nkProspects(e, a), o = a.role === "jockey" ? "in the saddle" : "training";
@@ -14415,6 +14415,7 @@ function nkOwnersYear(e, a, n) {
       if (a.chance(0.35)) t.personality = a.pick(Object.keys(Ky));
       t.budget = Math.round((t.budget || 1e6) * (0.8 + a.next() * 0.5));
       if (t.rival || t.alliance || (t.rel || 0) !== 0 || (t.region === e.circuit && (t.budget || 0) > 15e6))
+        nkSagaLog(e, "\uD83D\uDCDC", `${t.name} passes from ${u} to ${s}.`),
         n(e, "\uD83D\uDCDC", `A changing of the guard at ${t.name}: ${u}, ${m}, steps aside for ${o ? (i ? "a daughter" : "a son") : "a new head"}, ${s}.`);
     }
   }
@@ -14453,9 +14454,11 @@ function gG(e, a, n) {
       h = m ? Math.max(s.retire + 8, 58) : s.retire + nkP.shift;
     if (!m && nkP.shift > 0 && i >= s.retire - 1 && i < h && (o.rep ?? 0) >= 50 && o.region === e.circuit && o.stayNote !== e.year) {
       o.stayNote = e.year;
+      nkSagaLog(e, "\uD83D\uDCDC", `${o.name}, ${i}, stays on for another season${nkP.kid ? ` for ${nkP.kid.name}` : nkP.star ? ` for ${nkP.star.name}` : ""}.`);
       n(e, "\uD83D\uDCDC", `${o.name}, ${i}, puts off retirement for another season${nkP.kid ? ` to ${o.role === "jockey" ? "ride" : "train"} ${nkP.kid.name}, ${/Filly|Mare/.test(nkP.kid.sex) ? "a filly" : "a colt"} ${nkP.kid.sire === nkP.parent ? "by" : "out of"} ${nkP.parent}` : nkP.star ? ` because of ${nkP.star.name}` : ""}.`);
     }
     if (i >= h && a.chance((m ? 0.07 : 0.2) + (i - h) * (m ? 0.03 : 0.1))) {
+      if (((o.rep ?? 0) >= 45 && (o.cw || 0) >= 20) || (o.cg1 || 0) >= 5) nkSagaLog(e, "\uD83C\uDFA9", `${o.name} retires from ${o.role === "jockey" ? "the saddle" : "training"} at ${i}.${nkCareerText(o)}`);
       if (((o.retired = !0), (o.retiredYear = e.year), (o.skill > 0.75 && o.region === e.circuit) || m || (o.rep ?? 0) >= (o.region === e.circuit ? 50 : 75)))
         n(e, "\uD83C\uDFA9", `${o.name} has retired from ${o.role === "jockey" ? "the saddle" : "training"} at ${i}${m ? ". Your long partnership ends with a farewell ride and a standing ovation" : nkP.shift < 0 ? ", with nothing left to wait for" : ""}.${nkCareerText(o)}`);
       if (o.role === "trainer") {
@@ -14515,6 +14518,7 @@ function gG(e, a, n) {
   for (let o of Object.values(e.owners)) if (o.rel) o.rel = Math.round(o.rel * 0.85);
   for (let o of Object.values(e.people)) if (o.rep != null) ((o.rep = Math.max(0, o.rep * 0.88)), (o.yw = 0));
   nkOwnersYear(e, a, n);
+  nkYearEnd(e, a);
 }
 function bG(e, a, n) {
   pu(e);
@@ -14721,6 +14725,7 @@ function RG(e, a) {
 function Jy(e, a, n = !0) {
   let t = et(e).get(a);
   if (t) return Cf(t);
+  if (e.annals?.[a]) return e.annals[a];
   let r = Object.values(e.stallions || {}).find((o) => o.name === a);
   if (r) return { starts: 0, w: 0, p2: 0, p3: 0, stud: `${r.progenyWins || 0} wins by his runners${r.pensioned ? " · pensioned" : ""}` };
   if (cu(a) || (!Zn[a] && !lu(e, a))) return RG(a, n);
@@ -18356,12 +18361,13 @@ function wA(e, a) {
   let n = iE(e).get(a) || [],
     t = n.filter((o) => o.record.length || o.bgStarts),
     r = [...n].filter(Ug).sort((o, i) => i.record.filter((s) => s.pos === 1 && s.grade === "G1").length - o.record.filter((s) => s.pos === 1 && s.grade === "G1").length)[0] || n.find(Fg);
+  let nkT = e.sireTot?.[a] || [0, 0, 0, 0, 0];
   return {
-    foals: n.length,
-    runners: t.length,
-    winners: t.filter(oE).length,
-    sw: t.filter(Fg).length,
-    g1: t.filter(Ug).length,
+    foals: n.length + nkT[0],
+    runners: t.length + nkT[1],
+    winners: t.filter(oE).length + nkT[2],
+    sw: t.filter(Fg).length + nkT[3],
+    g1: t.filter(Ug).length + nkT[4],
     crops: new Set(n.map((o) => o.born)).size,
     first: n.length ? Math.min(...n.map((o) => o.born)) : 0,
     best: r?.name,
@@ -25306,6 +25312,10 @@ function nkCardView({ st: e, race: a }) {
             d("b", { children: d(On, { k: "horse", id: t.id, children: t.name }) }),
             p("span", { className: "sub", children: [e.year - t.born, "yo · by ", t.sire, e.people[t.trainer] ? ` · ${e.people[t.trainer].name}` : ""] }),
             o.length > 0 && p("span", { className: "sub", children: ["\uD83D\uDCDC ", o[0]] }),
+            t.owner === "player" && (() => {
+              let A = n.map((T) => T.h).filter((T) => T !== t).map((T) => [T, nkH2H(e, t.name, T.name)]).filter(([, T]) => T && T.n >= 2).sort((T, D) => D[1].n - T[1].n)[0];
+              return A ? p("span", { className: "sub", children: ["⚔️ Meets ", A[0].name, " for the ", ["", "", "third", "fourth", "fifth", "sixth", "seventh"][A[1].n] || A[1].n + 1 + "th", " time (", A[1].aw === A[1].bw ? `level at ${A[1].aw}–${A[1].bw}` : A[1].aw > A[1].bw ? `leads ${A[1].aw}–${A[1].bw}` : `trails ${A[1].aw}–${A[1].bw}`, ")"] }) : null;
+            })(),
             t.owner === "player" && p("span", { className: "sub", children: ["\uD83C\uDFA4 Pressure: ", nkPressWord(i), t.pressRuns >= 2 ? ` · ${nkPressTrait(t)}` : ""] }),
           ] }),
           d("td", { children: nkForm(t.record) }),
@@ -25360,11 +25370,17 @@ function nkRollAdd(e, a) {
     if (!r || !n || (n.grade !== "G1" && !(t.ours && /^G[23]$/.test(n.grade)))) return;
     let o = nkRollOf(e), i = nkRace(n.name), s = nkLegacy(e, r, n).filter((c) => !/^won this/.test(c)), l = (o[i] = o[i] || []);
     if (s.length) {
-      z(e, "\uD83D\uDCDC", `History repeats in the ${i}: ${r.name} wins it, and ${s[0]}.`);
+      nkSaga(e, "\uD83D\uDCDC", `History repeats in the ${i}: ${r.name} wins it, and ${s[0]}.`);
       r.rhype = Math.max(0, Math.min(100, (r.rhype ?? 0) + 6));
     }
     let c = l.filter((u) => u[1] === r.name).length;
-    if (c >= 1 && n.grade === "G1") z(e, "\uD83D\uDCDC", `${r.name} wins the ${i} for the ${["", "second", "third", "fourth", "fifth"][c] || c + 1 + "th"} time.`);
+    if (c >= 1 && n.grade === "G1") nkSaga(e, "\uD83D\uDCDC", `${r.name} wins the ${i} for the ${["", "second", "third", "fourth", "fifth"][c] || c + 1 + "th"} time.`);
+    {
+      let u = t.jockey ? l.filter((m) => m[4] === t.jockey).length + 1 : 0, m = {};
+      for (let h of l) if (h[4]) m[h[4]] = (m[h[4]] || 0) + 1;
+      let h = Math.max(0, ...Object.entries(m).filter(([y]) => y !== t.jockey).map(([, y]) => y));
+      if (u >= 3 && n.grade === "G1" && !/local rider/i.test(t.jockey)) nkSaga(e, "\uD83C\uDFC7", `${t.jockey} wins the ${i} for the ${["", "", "", "third", "fourth", "fifth", "sixth", "seventh"][u] || u + "th"} time${u > h ? ", more than any other rider on record" : u === h ? ", level with the record" : ""}.`);
+    }
     if (!l.some((u) => u[0] === e.year)) l.push([e.year, r.name, r.sire, r.dam, t.jockey || "", e.people[r.trainer]?.name || "", t.ours ? 1 : 0, r.damsire || ""]);
   } catch (n) {}
 }
@@ -25400,11 +25416,22 @@ function nkHistory({ st: e, back: a }) {
       for (let c of s?.cer || []) for (let u of c.list || []) if (/Horse of the Year|World's Best|Racehorse of the Year/i.test(u.award)) l.push([c.name || c.circuit || "", u]);
       return l.length > 0 && p(ee, { children: [d("div", { className: "feedhdr", children: "Champions" }), l.map(([c, u], m) => p("div", { className: "formrow" + (u.ours ? " mine" : ""), children: [p("span", { children: [d("b", { children: u.name }), u.owner ? ` (${u.owner})` : ""] }), p("span", { className: "muted small", children: [u.award, c ? ` · ${c}` : ""] })] }, m))] });
     })(),
+    (() => {
+      let s = (e.saga || []).filter((l) => l.y === o);
+      return s.length > 0 && p(ee, { children: [d("div", { className: "feedhdr", children: "Chronicle" }), s.map((l, c) => p("div", { className: "feed", children: [d("span", { children: l.i }), d("div", { children: l.t })] }, c))] });
+    })(),
     d("div", { className: "feedhdr", children: "Group 1 winners" }),
     (t[o] || []).length
       ? p("table", { className: "nk", children: d("tbody", { children: (t[o] || []).sort((s, l) => s[0].localeCompare(l[0])).map(([s, l]) => p("tr", { className: l[6] ? "ours" : "", children: [d("td", { children: s }), p("td", { children: [d("b", { children: l[1] }), p("span", { className: "sub", children: ["by ", l[2]] })] })] }, s)) }) })
       : d("p", { className: "muted", children: "No big-race winners on record for this year." }),
     d("p", { className: "small muted", children: "Records begin with the horses still on file when this page was first opened, and every Group 1 from then on." }),
+    d("h3", { children: "Hall of Fame" }),
+    (e.hall || []).length ? [...e.hall].reverse().map((s, l) => p("div", { className: "formrow", children: [p("span", { children: [s.k === "horse" ? "\uD83D\uDC0E " : "\uD83C\uDFA9 ", s.t] }), d("span", { className: "muted small", children: s.y })] }, l)) : d("p", { className: "muted small", children: "One horse and one rider or trainer are elected at the end of each year, once they have retired." }),
+    d("h3", { children: "Rivalries" }),
+    (() => {
+      let s = Object.entries(e.h2h || {}).filter(([, l]) => l[0] + l[1] >= 3).sort((l, c) => c[1][0] + c[1][1] - (l[1][0] + l[1][1])).slice(0, 12);
+      return s.length ? p("table", { className: "nk", children: d("tbody", { children: s.map(([l, c]) => { let [u, m] = l.split("|"); return p("tr", { children: [d("td", { children: d("b", { children: u }) }), p("td", { className: "c", children: [c[0], "–", c[1]] }), d("td", { children: d("b", { children: m }) }), d("td", { className: "dt", children: c[2] })] }, l); }) }) }) : d("p", { className: "muted small", children: "Horses who keep meeting in Group 1 and Group 2 races appear here with their head-to-head score." });
+    })(),
   ] });
 }
 function hR0(e, a, n, t) {
@@ -26061,7 +26088,10 @@ function gR(e, a, n, t) {
       break;
     }
   }
-  if (m) ((m.g1Start = f0(e)), r.promises.push(m));
+  if (m) {
+    if (r.promises.some((f) => f.status === "open" && f.kind === m.kind && f.horseId === m.horseId && f.target === m.target)) return "You have already made that promise, and it still stands.";
+    ((m.g1Start = f0(e)), r.promises.push(m));
+  }
   r.last[a] = Ur(e);
   let y = ID(e, a, t);
   if ((r.log.push({ week: Ur(e), icon: o.icon, title: c, text: u, reaction: y }), r.log.length > 120)) r.log.splice(0, r.log.length - 120);
@@ -29272,7 +29302,7 @@ function D4(e) {
     let m = new Set();
     e._raceId = o.id;
     let h = pR(e, o, c, u, n, (y) => vG(e, y, n, m));
-    if ((nkPeopleInit(e), nkPeopleRace(e, h), nkRollAdd(e, h), KA(e, h), L4(e, h, c, n), e6(e, o, h, n), YA(e, h, B), qR(e, h, B), XR(e, h, B), rN(e, h), pN(e, h, (y, f) => ue(e, y, f)), h.ours)) {
+    if ((nkWeekly(e), nkPeopleInit(e), nkPeopleRace(e, h), nkH2HAdd(e, h), nkRollAdd(e, h), KA(e, h), L4(e, h, c, n), e6(e, o, h, n), YA(e, h, B), qR(e, h, B), XR(e, h, B), rN(e, h), pN(e, h, (y, f) => ue(e, y, f)), h.ours)) {
       if (h.runners[0].ours) {
         let f = o.grade === "G1" ? 10 : /G[23]/.test(o.grade) ? 4 : /Listed|Stakes/.test(o.grade) ? 1.5 : 0.3;
         if (f) {
@@ -29566,6 +29596,7 @@ function H4(e, a) {
     if (t.owner !== "player" && t.retired && !t.toStud && (t.sex === "Colt" || t.sex === "Horse")) {
       if (((t.toStud = !0), k$(e, t), t.record.some((r) => r.grade === "G1" && r.pos === 1))) z(e, "\uD83D\uDC0E", `${t.name} retires to stud.`);
     }
+  let nkPar = nkParentNames(e);
   for (let [t, r] of Object.entries(e.horses))
     if (
       r.owner !== "player" &&
@@ -29573,7 +29604,7 @@ function H4(e, a) {
       !((r.bred || r.bredByYou || r.exMine) && e.year - r.born < 25) &&
       !Object.values(e.results).some((o) => o.runners.some((i) => i.horseId === t && i.pos === 1 && o.race.grade === "G1"))
     )
-      delete e.horses[t];
+      (nkArchive(e, r, nkPar), delete e.horses[t]);
   for (let t of Aa) {
     if (t === "HK") {
       for (let o = 0; o < p1.HK * (t === Z(e) ? 4 : 1); o++) y1(e, a, n, e.year - 3, t, t !== Z(e));
@@ -32153,7 +32184,7 @@ function k6({ onStart: e }) {
     className: "title",
     children: [
       d("h1", { children: "\uD83C\uDFC7 Racing Dynasty" }),
-      p("p", { className: "muted", children: ["v0.8 · build ", "31Dec-nk5"] }),
+      p("p", { className: "muted", children: ["v0.8 · build ", "31Dec-nk7"] }),
       Array.from({ length: B0 }, (c, u) => u + 1).map((c) => {
         let u = _l(c);
         return p(
@@ -33426,7 +33457,7 @@ function B6({ st: e, open: a, commit: n, q: t = "" }) {
               d("b", { children: h.name }),
               " ",
               p("span", { className: "muted", children: [M[h.circuit].flag, " ", h.age, "yo", h.share ? ` · at ${h.farm}, your share ${Math.round(h.share * 100)}%` : "", h.pensioned ? " · pensioned" : ""] }),
-              p("div", { className: "muted", children: [Hu(h), " · fee ", L(h.fee), " · book about ", Bo(h), " mares · ", h.progenyWins, " progeny wins this year"] }),
+              p("div", { className: "muted", children: [Hu(h), " · fee ", L(h.fee), " · book about ", Bo(h), " mares", h.progenyWins ? ` · ${h.progenyWins} progeny wins this year` : ""] }),
               p("div", { className: "small", children: ["\uD83D\uDCCA ", jg(e, h.name).text] }),
               !h.pensioned && p("div", { className: "muted small", children: ["Stud manager suggests ", L(y), h.shuttle ? " · ✈️ shuttles to Australia" : "", h.farm ? ` · stands at ${h.farm}` : ""] }),
               !h.pensioned && d(M6, { st: e, s: h, commit: n }),
@@ -33949,7 +33980,7 @@ function H6({ st: e, race: a, close: n, commit: t }) {
     close: n,
     title: a.name + (["G1", "G2", "G3", "Listed"].includes(a.grade) ? ` (${a.grade})` : ""),
     children: [
-      p("div", { className: "muted", children: [a.date, " · ", a.course, " · ", st(a.dist), " ", a.surface] }),
+      p("div", { className: "muted", children: [e.results[a.id] ? a.date : be(e.year, a.week).label, " · ", a.course, " · ", st(a.dist), " ", a.surface] }),
       p("div", {
         className: "muted",
         children: [a.age ? (a.ageMax ? `${a.age}-year-olds` : `${a.age}yo and up`) : "3yo and up", a.fillies ? " · fillies & mares" : "", a.maiden ? " · maidens" : "", " · purse ", L(a.purse)],
@@ -41133,6 +41164,121 @@ function nkStringToggle(e, a) {
   }
   FR(e);
   return null;
+}
+
+// ============ permanent record, chronicle, rivalries, Hall of Fame ============
+function nkSagaLog(e, a, n) { let t = (e.saga = e.saga || []); (t.push({ y: e.year, w: e.week, i: a, t: n }), t.length > 500 && t.splice(0, t.length - 500)); }
+function nkSaga(e, a, n) { (nkSagaLog(e, a, n), z(e, a, n)); }
+function nkBrief(e) {
+  let a = Cf(e), n = e.record.filter((t) => t.pos === 1 && t.grade === "G1");
+  return { b: e.born, s: e.sire, d: e.dam, ds: e.damsire, x: /Filly|Mare/.test(e.sex) ? "f" : "m", starts: a.starts, w: a.w, p2: a.p2, p3: a.p3, best: a.best, bt: a.bt, g1: n.length, e: Math.round(e.earnings || 0), big: [...new Set(n.map((t) => nkRace(t.race)))].slice(-6) };
+}
+// a rival's horse is about to be dropped from the save: keep what history needs
+function nkArchive(e, a, n) {
+  try {
+    let t = (e.sireTot = e.sireTot || {}), r = a.record.length || a.bgStarts, o = (t[a.sire] = t[a.sire] || [0, 0, 0, 0, 0]);
+    o[0]++;
+    if (r) { o[1]++; if (oE(a)) o[2]++; if (Fg(a)) o[3]++; if (Ug(a)) o[4]++; }
+    let i = Fg(a), s = n.has(a.name);
+    if (i || s) {
+      let l = M2(e); l.pedDB = l.pedDB || {};
+      if (!l.pedDB[a.name] && !Zn[a.name] && a.sire && a.dam) l.pedDB[a.name] = [a.sire, a.dam];
+    }
+    if (i) { let l = (e.annals = e.annals || {}); l[a.name] = nkBrief(a); if (a.dead) l[a.name].died = a.diedYear || e.year; }
+  } catch (t) {}
+}
+function nkParentNames(e) { let a = new Set(); for (let n of Object.values(e.horses)) if (!n.retired || n.owner === "player") (a.add(n.sire), a.add(n.dam)); for (let n of Object.values(e.stallions || {})) a.add(n.name); return a; }
+var nkRoman = ["", "", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+// two different mares must not share a name: later ones take a numeral, as in the stud book
+function nkDedupeMares(e) {
+  let a = et(e), n = M2(e), t = (n.pedDB = n.pedDB || {}), r = new Map(), o = 0;
+  for (let i of Object.values(e.horses)) {
+    if (!i.dam || i.dam === "Unknown" || !i.damsire || i.damsire === "Unknown") continue;
+    if (Zn[i.dam]) { let s = Array.isArray(Zn[i.dam]) ? Zn[i.dam][0] : Zn[i.dam].sire; if (s && i.damsire !== s) ((i.damsire = s), o++); continue; }
+    let nkM = a.get(i.dam);
+    if (nkM) {
+      // the dam is a mare on file: her own sire is the damsire. A namesake that cannot be the dam gets a numeral.
+      if (/Filly|Mare/.test(nkM.sex) && nkM.born <= i.born - 3) { if (i.damsire !== nkM.sire) ((i.damsire = nkM.sire), o++); continue; }
+      let s = 2, l;
+      do { l = `${i.dam} ${nkRoman[s] || s}`; s++; } while (a.has(l) || (t[l] && t[l][0] !== i.damsire));
+      t[l] = t[l] || [i.damsire, N2(`d:${l}`)];
+      ((i.dam = l), o++);
+      continue;
+    }
+    let s = r.get(i.dam) || r.set(i.dam, new Map()).get(i.dam);
+    (s.get(i.damsire) || s.set(i.damsire, []).get(i.damsire)).push(i);
+  }
+  for (let [i, s] of r) {
+    let l = t[i];
+    if (s.size < 2) { if (l && l[0] !== [...s.keys()][0] && !e.annals?.[i]) l[0] = [...s.keys()][0]; continue; }
+    let c = [...s.entries()].sort((m, h) => (l && h[0] === l[0] ? 1 : 0) - (l && m[0] === l[0] ? 1 : 0) || h[1].length - m[1].length || m[0].localeCompare(h[0]));
+    if (l) l[0] = c[0][0]; else t[i] = [c[0][0], N2(`d:${i}`)];
+    let u = 2;
+    for (let m = 1; m < c.length; m++) {
+      let h;
+      do { h = `${i} ${nkRoman[u] || u}`; u++; } while (a.has(h) || t[h] || r.has(h));
+      t[h] = [c[m][0], N2(`d:${h}`)];
+      for (let y of c[m][1]) ((y.dam = h), o++);
+    }
+  }
+  if (o) { By.clear(); delete n._fam; delete n._famS; delete n._slt; }
+  return o;
+}
+function nkH2HKey(e, a) { return e < a ? `${e}|${a}` : `${a}|${e}`; }
+function nkH2H(e, a, n) { let t = e.h2h?.[nkH2HKey(a, n)]; if (!t) return null; let r = a < n; return { n: t[0] + t[1], aw: r ? t[0] : t[1], bw: r ? t[1] : t[0], last: t[2] }; }
+function nkH2HAdd(e, a) {
+  if (a.race.grade !== "G1" && !(a.race.grade === "G2" && a.ours)) return;
+  let n = (e.h2h = e.h2h || {}), t = a.race.grade === "G1" ? a.runners.filter((i) => i.pos <= 3) : [], r = a.runners.filter((i) => i.ours), o = new Set();
+  let i = (s, l) => {
+    if (s.name === l.name) return;
+    let c = nkH2HKey(s.name, l.name);
+    if (o.has(c)) return;
+    o.add(c);
+    let u = (n[c] = n[c] || [0, 0, e.year]), m = s.pos < l.pos ? s.name : l.name;
+    (u[m < (m === s.name ? l.name : s.name) ? 0 : 1]++, (u[2] = e.year));
+    let nkR = (e.rivY = e.rivY && e.rivY.y === e.year ? e.rivY : { y: e.year, n: 0 });
+    if (u[0] + u[1] === 3 && u[0] && u[1] && a.race.grade === "G1" && nkR.n < 6 && (s.ours || l.ours || (Ug(e.horses[s.horseId] || { record: [] }) && Ug(e.horses[l.horseId] || { record: [] }))) && ++nkR.n) nkSaga(e, "⚔️", `A rivalry takes shape: ${s.name} and ${l.name} have now met three times in top company (${Math.max(u[0], u[1])}–${Math.min(u[0], u[1])}).`);
+  };
+  for (let s = 0; s < t.length; s++) for (let l = s + 1; l < t.length; l++) i(t[s], t[l]);
+  for (let s of r) for (let l of a.runners.filter((c) => c.pos <= 3)) i(s, l);
+}
+function nkWeekly(e) {
+  let a = e.year * 52 + e.week;
+  if (e.nkWk === a) return;
+  e.nkWk = a;
+  nkDedupeMares(e);
+  if (e.obitV !== 1) { e.obitV = 1; for (let n of Object.values(e.horses)) if (n.dead) n.obit = 1; }
+  for (let n of Object.values(e.horses)) {
+    if (!n.dead || n.obit) continue;
+    n.obit = 1;
+    let t = n.record.filter((r) => r.pos === 1 && r.grade === "G1");
+    if (t.length < (n.owner === "player" ? 1 : 2)) continue;
+    let r = e.year - n.born, o = [...new Set(t.map((i) => nkRace(i.race)))].slice(-3).join(", "), i = Object.values(e.horses).filter((s) => (s.sire === n.name || s.dam === n.name) && Ug(s)).map((s) => s.name).slice(0, 3);
+    nkSaga(e, "\uD83D\uDD6F️", `${n.name} has died at ${r}. ${/Filly|Mare/.test(n.sex) ? "She" : "He"} won ${n.record.filter((s) => s.pos === 1).length} races, ${t.length} at Group 1 (${o})${i.length ? `, and ${/Filly|Mare/.test(n.sex) ? "produced" : "sired"} ${i.join(", ")}` : ""}.`);
+  }
+}
+function nkYearEnd(e, a) {
+  try {
+    nkDedupeMares(e);
+    // rivalries fade when the horses stop meeting
+    for (let [l, c] of Object.entries(e.h2h || {})) if ((c[2] < e.year && c[0] + c[1] < 2) || (c[2] < e.year - 2 && c[0] + c[1] < 4) || c[2] < e.year - 6) delete e.h2h[l];
+    let n = (e.hall = e.hall || []), t = new Set(n.map((l) => l.n));
+    // one horse a year: retired or gone, judged on Group 1 wins
+    let r = [];
+    for (let [l, c] of Object.entries(e.annals || {})) if (!t.has(l) && (c.g1 || 0) >= 4) r.push([l, c.g1, c]);
+    for (let l of Object.values(e.horses)) if ((l.retired || l.dead) && !t.has(l.name)) { let c = l.record.filter((u) => u.pos === 1 && u.grade === "G1").length; if (c >= 4) r.push([l.name, c, nkBrief(l)]); }
+    r.sort((l, c) => c[1] - l[1]);
+    if (r[0]) { let [l, c, u] = r[0], m = `${l} (${u.b}, by ${u.s}): ${u.w} wins, ${c} at Group 1${u.big?.length ? `, including the ${u.big.slice(-2).join(" and the ")}` : ""}.`; n.push({ y: e.year, k: "horse", n: l, t: m }); nkSaga(e, "\uD83C\uDFDB️", `Hall of Fame ${e.year}: ${m}`); }
+    let o = Object.values(e.people).filter((l) => l.retired && !t.has(l.name) && (l.cg1 || 0) >= 8).sort((l, c) => (c.cg1 || 0) - (l.cg1 || 0))[0];
+    if (o) { let l = `${o.name}, ${o.role}: ${o.cw || 0} wins, ${o.cg1} at Group 1${nkBestHorse(o) ? `; best horse ${nkBestHorse(o)}` : ""}.`; n.push({ y: e.year, k: o.role, n: o.name, t: l }); nkSaga(e, "\uD83C\uDFDB️", `Hall of Fame ${e.year}: ${l}`); }
+    // the decade in review
+    if (e.year % 10 === 0) {
+      let l = {}, c = {}, u = {}, m = 0, h = 0;
+      for (let y of Object.values(nkRollOf(e))) for (let f of y) if (f[0] >= e.year - 10 && f[0] < e.year) { l[f[1]] = (l[f[1]] || 0) + 1; if (f[4] && !/local rider/i.test(f[4])) c[f[4]] = (c[f[4]] || 0) + 1; u[f[2]] = (u[f[2]] || 0) + 1; h++; if (f[6]) m++; }
+      let y = (f) => Object.entries(f).sort((g, v) => v[1] - g[1])[0];
+      if (h >= 20) { let f = y(l), g = y(c), v = y(u); nkSaga(e, "\uD83D\uDCD6", `The ${e.year - 10}s in review: ${f[0]} was the horse of the decade with ${f[1]} Group 1 wins${g ? `; ${g[0]} rode ${g[1]} top-level winners` : ""}${v ? `; ${v[0]} was the leading sire of big-race winners (${v[1]})` : ""}. Your colours won ${m} of the ${h} Group 1s on record.`); }
+    }
+  } catch (n) {}
 }
 function nkWaku(e, a) {
   if (!e) return 0;
