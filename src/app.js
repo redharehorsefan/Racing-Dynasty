@@ -18995,9 +18995,9 @@ var nkBreed = {
   FR: { lvl: 0, turf: 0.1, dirt: -0.5, stay: 0.1, mkt: 0.8, note: "High-class turf stock, at its best over middle distances and further." },
   JPN: { lvl: 0.1, turf: 0.1, dirt: -0.1, mkt: 1.1, note: "Deep, expensive and very good on turf, with a solid dirt division behind it." },
   AUS: { lvl: -0.05, sprint: 0.2, stay: -0.25, dirt: -0.5, mkt: 0.9, note: "Bred for speed: the best sprinters in the world, and few true stayers." },
-  HK: { lvl: -0.1, mkt: 1.1, note: "Hong Kong breeds nothing. Everything is imported, mostly from Australia and Europe." },
+  HK: { lvl: 0, mkt: 1.1, note: "Hong Kong breeds nothing. Everything is imported, mostly from Australia and Europe." },
   GULF: { lvl: -0.15, mkt: 0.9, note: "A small local crop. The good ones here are imports." },
-  GER: { lvl: -0.35, stay: 0.25, sprint: -0.2, mkt: 0.45, star: 0.02, note: "A small, tough breed: sound, slow to mature and built to stay. A level below Britain and France, with the occasional champion." },
+  GER: { lvl: -0.3, stay: 0.25, sprint: -0.2, mkt: 0.45, star: 0.02, note: "A small, tough breed: sound, slow to mature and built to stay. A level below Britain and France, with the occasional champion." },
   ARG: { lvl: -0.55, dirt: 0.1, stay: 0.1, mkt: 0.25, star: 0.025, note: "Cheap and plentiful. Well below the north on average, but a real one turns up most years and gets exported." },
   SAF: { lvl: -0.6, mkt: 0.25, star: 0.025, note: "Honest horses at low prices. The average is well below Europe, though a prodigy does come out of these sales now and then." },
   ITA: { lvl: -0.7, mkt: 0.25, star: 0.015, note: "A faded breeding industry. Prices are low and so, mostly, is the class." },
@@ -19005,12 +19005,33 @@ var nkBreed = {
 };
 var nkFam = { USA: 1, ARG: 1, BRA: 1, GBIRE: 2, FR: 2, GER: 2, ITA: 2, JPN: 3, AUS: 4, SAF: 4, HK: 4, GULF: 0 };
 function nkBredC(e) { return e.bredC || { USA: "USA", Japan: "JPN", Britain: "GBIRE", Ireland: "GBIRE", France: "FR", Australia: "AUS", "New Zealand": "AUS", Germany: "GER", Italy: "ITA", "South Africa": "SAF", Argentina: "ARG", Brazil: "BRA" }[e.bredIn] || null; }
-function nkTrainerKind(e) { if (!e || e.role !== "trainer") return ""; return (e.skill ?? 0.5) >= 0.85 ? "elite" : nkHash((e.id || e.name) + "raid") % 8 === 0 ? "raider" : "home"; }
+// trainers by country: how good they start, how often they are raiders, how they travel, how hard they are to beat at home.
+// Based on real results: British, Irish and French stables have won most of the world's away Group 1s for decades, Japan has joined them since 2019,
+// and Japan, Hong Kong and Australia are very hard to beat on their own ground. American and Australian stables rarely win abroad.
+var nkTrainNat = {
+  GBIRE: { skill: 0.06, raider: 30, away: 0.03, home: 0.01 },
+  FR: { skill: 0.04, raider: 25, away: 0.02, home: 0.01 },
+  JPN: { skill: 0.05, raider: 25, away: 0.03, home: 0.04 },
+  USA: { skill: 0.03, raider: 6, away: -0.02, home: 0.03 },
+  AUS: { skill: 0.02, raider: 6, away: -0.03, home: 0.03 },
+  HK: { skill: 0.03, raider: 12, away: 0, home: 0.04 },
+  GULF: { skill: 0, raider: 10, away: 0, home: 0.01 },
+  GER: { skill: -0.02, raider: 15, away: 0.01, home: 0 },
+  ITA: { skill: -0.08, raider: 5, away: -0.02, home: 0 },
+  SAF: { skill: -0.06, raider: 6, away: -0.02, home: 0.01 },
+  ARG: { skill: -0.07, raider: 5, away: -0.02, home: 0.01 },
+  BRA: { skill: -0.09, raider: 5, away: -0.02, home: 0 },
+};
+function nkTrainerKind(e) { if (!e || e.role !== "trainer") return ""; return (e.skill ?? 0.5) >= 0.85 ? "elite" : nkHash((e.id || e.name) + "raid") % 100 < (nkTrainNat[e.region]?.raider ?? 8) ? "raider" : "home"; }
+function nkTrainersSync(e) {
+  for (let a of Object.values(e.people)) if (a.role === "trainer" && !a.nkNat && a.skill != null) { a.nkNat = 1; let n = nkTrainNat[a.region]?.skill || 0; if (n) a.skill = R(a.skill + n, 0.15, 0.98); }
+}
 function nkHomeEdge(e, a) {
   let n = a.circuit || "USA", t = 0, r = nkBredC(e);
   if (r && n !== "GULF" && n !== "HK") t += r === n ? 0.06 : nkFam[r] && nkFam[r] === nkFam[n] ? 0 : -0.06;
   let o = globalThis.__rdCur?.people?.[e.trainer];
-  if (o && o.region && o.region !== n) { let i = nkTrainerKind(o); t += i === "raider" ? 0.05 : i === "elite" ? 0 : -0.03 - 0.1 * R(0.85 - (o.skill ?? 0.5), 0, 0.5); }
+  if (o && o.region && o.region !== n) { let i = nkTrainerKind(o); t += (i === "raider" ? 0.05 : i === "elite" ? 0 : -0.03 - 0.1 * R(0.85 - (o.skill ?? 0.5), 0, 0.5)) + (nkTrainNat[o.region]?.away ?? -0.02); }
+  else if (o && o.region) t += nkTrainNat[o.region]?.home ?? 0;
   return t;
 }
 function nkCirc(e) { return { GB: "GBIRE", IRE: "GBIRE", NZ: "AUS" }[e] || e; }
@@ -32976,7 +32997,7 @@ function k6({ onStart: e }) {
     className: "title",
     children: [
       d("h1", { children: "\uD83C\uDFC7 Racing Dynasty" }),
-      p("p", { className: "muted", children: ["v0.8 · build ", "03Jan-nk18"] }),
+      p("p", { className: "muted", children: ["v0.8 · build ", "03Jan-nk19"] }),
       Array.from({ length: B0 }, (c, u) => u + 1).map((c) => {
         let u = _l(c);
         return p(
@@ -42039,6 +42060,7 @@ function nkWeekly(e) {
   if (e.nkWk === a) return;
   e.nkWk = a;
   nkStudSync(e);
+  nkTrainersSync(e);
   nkImports(e);
   nkDedupeMares(e);
   try { nkPlotsWeekly(e); } catch (n) {}
