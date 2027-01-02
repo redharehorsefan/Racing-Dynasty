@@ -19061,52 +19061,99 @@ function nk2yo(e, a, n = 0) {
   return o <= i && o >= n;
 }
 var nkNAR = new Set(["Oi", "Kawasaki", "Funabashi", "Urawa", "Morioka", "Mombetsu", "Sonoda", "Nagoya", "Saga", "Kochi", "Kanazawa"]);
-var nkTracks = {
-    Kawasaki: "TD", Funabashi: "D", Urawa: "TD", Morioka: "HD", Mombetsu: "LD", Sonoda: "TD", Nagoya: "D", Saga: "TD", Kochi: "TD", Kanazawa: "TD",
-    "Santa Anita": "S", "Churchill Downs": "SL", "Belmont Park": "GD", Saratoga: "S", "Del Mar": "T", "Gulfstream Park": "TS", Keeneland: "S", Aqueduct: "D", "Laurel Park": "GL",
-    Pimlico: "T", "Fair Grounds": "L", "Oaklawn Park": "T", "Lone Star Park": "S", "Kentucky Downs": "UH", Woodbine: "GL", "Monmouth Park": "S", Parx: "D", "Tampa Bay Downs": "D", "Los Alamitos": "L",
-    Ascot: "H", Curragh: "HG", Leopardstown: "G", Newmarket: "UG", York: "GL", Goodwood: "UT", Epsom: "UX", Cheltenham: "HU", Haydock: "G", Doncaster: "GL", Sandown: "H", Newbury: "G",
-    "Kempton (AW)": "T", Kempton: "T", "Lingfield (AW)": "TU", "Dundalk (AW)": "S", Aintree: "S", Fairyhouse: "G", Punchestown: "U",
-    ParisLongchamp: "UL", Chantilly: "H", Deauville: "S", "Saint-Cloud": "G", Auteuil: "G", "Cagnes-sur-Mer": "T", Pau: "T",
-    Tokyo: "L", Nakayama: "TH", Kyoto: "X", Hanshin: "H", Chukyo: "HL", Kokura: "TS", Sapporo: "S", Niigata: "L", Oi: "D",
-    "Sha Tin": "L", "Happy Valley": "T", Flemington: "LG", Randwick: "HL", Rosehill: "T", Caulfield: "S", "Moonee Valley": "T", "Eagle Farm": "L", Morphettville: "S",
-    Kenilworth: "L", Turffontein: "H", Greyville: "T", "San Isidro": "LG", Palermo: "D", "Cidade Jardim (São Paulo)": "S", "Gávea (Rio)": "T",
-    Meydan: "LG", "King Abdulaziz": "LD", "Jebel Ali": "H", "Capannelle (Rome)": "GL", "San Siro (Milan)": "LG", "Baden-Baden": "T", Hoppegarten: "L", Cologne: "S", Munich: "S", Hamburg: "T",
-  },
-  nkTagText = {
-    H: ["a stiff uphill finish", "gritty horses who stay"],
-    T: ["tight turns and a short straight", "quick horses who race up with the pace"],
-    L: ["a long home straight", "closers with a strong finish"],
-    U: ["natural, undulating ground", "well-balanced, sensible horses"],
-    S: ["a flat, fast track", "raw speed"],
-    D: ["deep, tiring going", "stamina and grit"],
-    G: ["wide, sweeping turns", "big-striding gallopers"],
-    X: ["a downhill run to the straight", "horses who quicken sharply"],
-  },
+// ============ racecourses: every track has its own shape ============
+// [home straight in metres, hand (L/R), climb (0 flat, 1 rising finish, 2 stiff hill), undulations (0-2), turns (0 sweeping, 1 average, 2 tight),
+//  ground (-2 engineered firm ... +2 often soft or heavy), longest distance run on a straight course (0 = none), flags: d deep surface, x downhill run to the straight]
+var nkTrackData = {
+  // United States and Canada: flat left-handed ovals, short straights, firm turf
+  "Santa Anita": [302, "L", 0, 0, 1, -1, 0, ""], "Churchill Downs": [376, "L", 0, 0, 1, 0, 0, ""], "Belmont Park": [334, "L", 0, 0, 0, 0, 0, "d"], Saratoga: [349, "L", 0, 0, 1, 0, 0, ""],
+  "Del Mar": [280, "L", 0, 0, 2, -1, 0, ""], "Gulfstream Park": [290, "L", 0, 0, 2, -1, 0, ""], Keeneland: [357, "L", 0, 0, 1, 0, 0, ""], Aqueduct: [352, "L", 0, 0, 1, 0, 0, "d"],
+  "Laurel Park": [410, "L", 0, 0, 0, 0, 0, ""], Pimlico: [351, "L", 0, 0, 2, 0, 0, ""], "Fair Grounds": [410, "L", 0, 0, 1, 0, 0, ""], "Oaklawn Park": [352, "L", 0, 0, 2, 0, 0, ""],
+  "Lone Star Park": [283, "L", 0, 0, 1, -1, 0, ""], "Kentucky Downs": [400, "L", 1, 2, 1, 0, 0, ""], Woodbine: [440, "L", 0, 0, 0, 0, 0, ""], "Monmouth Park": [302, "L", 0, 0, 1, 0, 0, ""],
+  Parx: [300, "L", 0, 0, 1, 0, 0, "d"], "Tampa Bay Downs": [320, "L", 0, 0, 1, 0, 0, "d"], "Los Alamitos": [420, "L", 0, 0, 1, -1, 0, ""],
+  // Britain and Ireland: every course different, softer ground
+  Ascot: [500, "R", 1, 1, 1, 0.5, 1600, ""], Curragh: [600, "R", 1, 0, 0, 1, 1200, ""], Leopardstown: [400, "L", 1, 0, 0, 0.5, 0, ""], Newmarket: [2000, "R", 1, 1, 0, 0, 2000, ""],
+  York: [900, "L", 0, 0, 0, 0.5, 1200, ""], Goodwood: [800, "R", 0, 2, 2, -0.5, 1200, "x"], Epsom: [700, "L", 1, 2, 2, 0, 1000, "x"], Haydock: [900, "L", 0, 0, 0, 1.5, 1200, ""],
+  Doncaster: [900, "L", 0, 0, 0, 0.5, 1600, ""], Sandown: [800, "R", 2, 0, 1, 0.5, 1000, ""], Newbury: [1000, "L", 0, 0, 0, 0.5, 1600, ""],
+  "Kempton (AW)": [500, "R", 0, 0, 2, 0, 0, ""], Kempton: [500, "R", 0, 0, 2, 0, 0, ""], "Lingfield (AW)": [400, "L", 0, 1, 2, 0, 0, "x"], "Dundalk (AW)": [500, "L", 0, 0, 1, 0, 0, ""],
+  // France
+  ParisLongchamp: [533, "R", 0, 1, 0, 1, 1000, "x"], Chantilly: [600, "R", 1, 0, 0, 0.5, 1000, ""], Deauville: [500, "R", 0, 0, 1, 0.5, 1600, ""], "Saint-Cloud": [500, "L", 1, 0, 0, 1, 0, ""],
+  "Cagnes-sur-Mer": [400, "L", 0, 0, 2, 0, 0, ""], Pau: [400, "R", 0, 0, 2, 0.5, 0, ""],
+  // Germany and Italy
+  "Baden-Baden": [500, "L", 0, 1, 1, 0.5, 0, ""], Hoppegarten: [600, "R", 0, 0, 0, 0, 0, ""], Cologne: [500, "R", 0, 0, 1, 0.5, 0, ""], Munich: [500, "L", 0, 0, 1, 0.5, 0, ""], Hamburg: [500, "R", 0, 0, 2, 1.5, 0, ""],
+  "Capannelle (Rome)": [800, "R", 0, 0, 0, 0, 0, ""], "San Siro (Milan)": [800, "R", 0, 0, 0, 0.5, 0, ""],
+  // Japan: fast, engineered turf
+  Tokyo: [525, "L", 1, 0, 0, -1.5, 0, ""], Nakayama: [310, "R", 2, 1, 2, -1, 0, ""], Kyoto: [404, "R", 0, 0, 1, -1.5, 0, "x"], Hanshin: [473, "R", 1, 0, 1, -1, 0, ""],
+  Chukyo: [412, "L", 1, 0, 1, -1, 0, ""], Kokura: [293, "R", 0, 0, 2, -1, 0, ""], Sapporo: [266, "R", 0, 0, 0, 0, 0, ""], Hakodate: [262, "R", 0, 0, 1, 0.5, 0, ""],
+  Fukushima: [292, "R", 0, 1, 2, -0.5, 0, ""], Niigata: [659, "L", 0, 0, 0, -1.5, 1000, ""],
+  // Japan: NAR dirt
+  Oi: [386, "R", 0, 0, 1, 0, 0, "d"], Kawasaki: [300, "L", 0, 0, 2, 0, 0, "d"], Funabashi: [308, "L", 0, 0, 1, 0, 0, "d"], Urawa: [220, "L", 0, 0, 2, 0, 0, "d"], Morioka: [300, "L", 1, 1, 1, 0, 0, "d"],
+  Mombetsu: [330, "R", 0, 0, 1, 0, 0, "d"], Sonoda: [213, "R", 0, 0, 2, 0, 0, "d"], Nagoya: [240, "R", 0, 0, 2, 0, 0, "d"], Saga: [200, "R", 0, 0, 2, 0, 0, "d"], Kochi: [200, "R", 0, 0, 2, 0.5, 0, "d"], Kanazawa: [236, "R", 0, 0, 2, 0, 0, "d"],
+  // Hong Kong
+  "Sha Tin": [430, "R", 0, 0, 1, -1, 1000, ""], "Happy Valley": [310, "R", 0, 1, 2, -0.5, 0, ""],
+  // Australia
+  Flemington: [450, "L", 0, 0, 0, 0, 1200, ""], Randwick: [410, "R", 1, 0, 1, 0.5, 0, ""], Rosehill: [408, "R", 0, 0, 2, 0.5, 0, ""], Caulfield: [367, "L", 0, 0, 1, 0, 0, ""],
+  "Moonee Valley": [173, "L", 0, 0, 2, 0, 0, ""], "Eagle Farm": [434, "R", 0, 0, 1, 0, 0, ""], Morphettville: [334, "L", 0, 0, 1, 0, 0, ""],
+  // South Africa
+  Kenilworth: [600, "L", 0, 0, 0, 0, 1200, ""], Turffontein: [800, "R", 2, 0, 1, 0, 1200, ""], Greyville: [500, "R", 1, 1, 2, 0, 0, ""], Scottsville: [550, "R", 1, 0, 1, 0, 1200, ""],
+  // South America
+  "San Isidro": [600, "L", 0, 0, 0, 0, 1000, ""], Palermo: [600, "L", 0, 0, 0, 0, 1000, "d"], "La Plata": [400, "L", 0, 0, 1, 0, 0, "d"],
+  "Cidade Jardim (São Paulo)": [600, "L", 0, 0, 1, 0.5, 0, ""], "Gávea (Rio)": [500, "L", 0, 0, 1, 0.5, 0, ""], "Cristal (Porto Alegre)": [450, "L", 0, 0, 1, 0, 0, "d"],
+  // Gulf
+  Meydan: [450, "L", 0, 0, 0, -1, 1200, ""], "King Abdulaziz": [400, "L", 0, 0, 0, -1, 0, ""], "Jebel Ali": [900, "R", 2, 0, 1, 0, 1400, "d"],
+},
   nkHash = (e) => { let a = 2166136261; for (let n = 0; n < e.length; n++) ((a ^= e.charCodeAt(n)), (a = Math.imul(a, 16777619))); return a >>> 0; };
-function nkTrackOf(e) { let a = nkTracks[e.course]; return !a || e.jumps ? "" : a; }
+Object.assign(nkTrackData, {
+  Chester: [230, "L", 0, 0, 2, 0.5, 0, ""], Naas: [600, "L", 1, 0, 0, 1, 1200, ""], "Ascot WA": [294, "L", 1, 0, 1, 0, 0, ""], Doomben: [341, "R", 0, 0, 2, 0, 0, ""], Pakenham: [350, "L", 0, 0, 1, 0.5, 0, ""],
+  "Düsseldorf": [500, "R", 1, 1, 1, 0.5, 0, ""], Dortmund: [450, "R", 0, 0, 1, 0.5, 0, ""], Krefeld: [450, "R", 0, 0, 1, 0.5, 0, ""],
+  "Golden Gate": [300, "L", 0, 0, 2, 0, 0, ""], "Sunland Park": [300, "L", 0, 0, 1, -1, 0, ""], Turfway: [296, "L", 0, 0, 1, 0, 0, ""], "Charles Town": [200, "L", 0, 0, 2, 0, 0, "d"],
+  "Prairie Meadows": [300, "L", 0, 0, 1, 0, 0, ""], "Horseshoe Indianapolis": [380, "L", 0, 0, 1, 0, 0, ""], Thistledown: [300, "L", 0, 0, 1, 0, 0, ""], Mountaineer: [300, "L", 0, 0, 1, 0, 0, ""], Remington: [300, "L", 0, 0, 1, 0, 0, ""],
+});
+for (let [nkA, nkB] of [["Köln", "Cologne"], ["München", "Munich"], ["Capannelle", "Capannelle (Rome)"], ["San Siro", "San Siro (Milan)"], ["Gulfstream", "Gulfstream Park"], ["Oaklawn", "Oaklawn Park"], ["Belmont", "Belmont Park"], ["Monmouth", "Monmouth Park"], ["Churchill", "Churchill Downs"]]) nkTrackData[nkA] = nkTrackData[nkB];
+function nkTrackP(e) { let a = nkTrackData[e.course]; return !a || e.jumps ? null : { st: a[0], dir: a[1], hill: a[2], und: a[3], turn: a[4], go: a[5], sc: a[6], deep: a[7].includes("d") && e.surface === "dirt", down: a[7].includes("x"), straight: a[6] > 0 && e.dist <= a[6] && e.surface !== "dirt" }; }
+// the old tag letters, still used by the draw rules
+function nkTrackOf(e) { let a = nkTrackP(e); return a ? (a.turn === 2 ? "T" : "") + (a.st >= 500 ? "L" : "") + (a.hill ? "H" : "") + (a.und ? "U" : "") + (a.deep ? "D" : "") + (a.turn === 0 ? "G" : "") : ""; }
 function nkTrackText(e) {
-  let a = nkTrackOf(e);
+  let a = nkTrackP(e);
   if (!a) return null;
-  let n = [...a].map((t) => nkTagText[t]);
-  return { shape: n.map((t) => t[0]).join(", "), suits: n.map((t) => t[1]).join("; ") };
+  let n = [], t = [];
+  n.push(a.straight ? "Run on the straight course" : a.dir === "L" ? "Left-handed" : "Right-handed");
+  n.push(a.straight ? "no turns at all" : a.st >= 700 ? `a very long ${a.st}m home straight` : a.st >= 480 ? `a long ${a.st}m straight` : a.st >= 340 ? `a ${a.st}m straight` : `a short ${a.st}m straight`);
+  if (!a.straight) n.push(a.turn === 2 ? "tight turns" : a.turn === 0 ? "wide, sweeping turns" : "fair turns");
+  if (a.hill === 2) n.push("a stiff climb to the line"); else if (a.hill === 1) n.push("a rising finish");
+  if (a.und === 2) n.push("switchback gradients and cambers"); else if (a.und === 1) n.push("some undulations");
+  if (a.down && !a.straight) n.push("a downhill run into the straight");
+  if (a.deep) n.push("a deep, tiring surface");
+  let r = e.surface === "dirt" ? "" : a.go <= -1.5 ? "The ground is engineered to ride very fast." : a.go <= -0.5 ? "The ground is usually firm." : a.go >= 1.5 ? "The ground is often soft or heavy." : a.go >= 0.5 ? "The ground is often on the soft side." : "";
+  if (a.straight) t.push("raw speed");
+  else { if (a.st >= 480) t.push("closers with a strong finish"); else if (a.st < 340) t.push("horses who race up with the pace"); if (a.turn === 2) t.push("handy, quick horses"); else if (a.turn === 0) t.push("big-striding gallopers"); }
+  if (a.hill) t.push("gritty horses who stay"); if (a.und) t.push("well-balanced, sensible horses"); if (a.deep) t.push("stamina");
+  if (!a.hill && !a.und && a.go < 0 && !a.straight) t.push("speed");
+  return { shape: n.join(", ") + (r ? ". " + r.replace(/\.$/, "") : ""), suits: t.join("; ") || "no one type more than another" };
 }
+// a few horses go much better one way round
+function nkHand(e) { let a = nkHash(e.id + "|hand") % 100; return a < 14 ? "L" : a < 28 ? "R" : ""; }
+function nkHandKnown(e) { let a = (e.record || []).filter((n) => nkTrackData[n.course]); return a.length >= 3 && new Set(a.map((n) => nkTrackData[n.course][1])).size >= 2; }
 // How well the course suits this horse: his make-up, whether he simply likes the place (shown only once he has run there twice), and course wins.
 function nkTrackFit(e, a, n) {
-  let t = nkTrackOf(a);
+  let t = nkTrackP(a);
   if (!t) return 0;
   let r = e.h, o = (c) => { c = c ?? 3000; let u = c > 1.5 ? (c - 3000) / 1100 : (c - 0.5) * 4; return Math.max(-2.5, Math.min(2.5, u)); }, i = 0, s = r.style;
-  for (let c of t) {
-    if (c === "H") i += 0.05 * o(r.grit) + 0.03 * o(r.stamina);
-    else if (c === "T") i += 0.05 * o(r.accel) + (s === "Front-runner" ? 0.05 : s === "Closer" ? -0.05 : 0);
-    else if (c === "L") i += 0.05 * o(r.kick) + (s === "Closer" ? 0.04 : s === "Front-runner" ? -0.03 : 0);
-    else if (c === "U") i += 0.05 * o(r.temperament) + 0.02 * o(r.grit);
-    else if (c === "S") i += 0.05 * o(r.speed) + (s === "Front-runner" ? 0.03 : 0);
-    else if (c === "D") i += 0.05 * o(r.stamina) + 0.03 * o(r.grit);
-    else if (c === "G") i += 0.03 * o(r.kick) + 0.03 * o(r.stamina);
-    else if (c === "X") i += 0.04 * o(r.accel) + 0.03 * o(r.kick);
+  if (t.straight) i += 0.05 * o(r.speed) + 0.02 * o(r.kick);
+  else {
+    let c = Math.max(-1, Math.min(1.5, (t.st - 400) / 250));
+    i += c * (0.04 * o(r.kick) + (s === "Closer" ? 0.04 : s === "Front-runner" ? -0.04 : 0));
+    if (c < 0) i += -c * 0.03 * o(r.accel);
+    if (t.turn === 2) i += 0.04 * o(r.accel) + (s === "Front-runner" ? 0.02 : 0);
+    else if (t.turn === 0) i += 0.02 * o(r.kick) + 0.02 * o(r.stamina);
+    if (t.down) i += 0.03 * o(r.accel);
+    if (!n || nkHandKnown(e)) { let u = nkHand(e); if (u) i += u === t.dir ? 0.03 : -0.06; }
   }
-  i = Math.max(-0.2, Math.min(0.2, i));
+  if (t.hill) i += t.hill * (0.03 * o(r.grit) + 0.025 * o(r.stamina));
+  if (t.und) i += t.und * (0.035 * o(r.temperament) + 0.015 * o(r.grit));
+  if (t.deep) i += 0.04 * o(r.stamina) + 0.03 * o(r.grit);
+  if (!t.hill && !t.und && t.go < 0) i += 0.03 * o(r.speed);
+  i = Math.max(-0.25, Math.min(0.25, i));
   let l = (e.record || []).filter((c) => c.course === a.course);
   if (!n || l.length >= 2) i += ((nkHash(e.id + "|" + a.course) % 1000) / 500 - 1) * 0.06;
   i += Math.min(0.06, 0.03 * l.filter((c) => c.pos === 1).length);
@@ -22710,7 +22757,7 @@ function QE(e, a, n) {
 function hb(e) {
   let a = e.surface === "dirt" ? P$ : U$,
     n = new H(fb(e.id)),
-    t = QE(e.circuit || "USA", VE(e.week), e.surface),
+    t = QE(e.circuit || "USA", VE(e.week), e.surface) + (e.surface === "dirt" ? 0 : (nkTrackData[e.course]?.[5] || 0) * 0.12),
     r = R(n.gauss(t, 0.22), 0, 0.999);
   return a[Math.floor(r * a.length)];
 }
@@ -28068,7 +28115,7 @@ function nkDigest({ st: e }) {
 function nkStalls(e, a, n, t) {
   try { let r = n.map((o, i) => [nkHash(o.id + "|" + a.id + "|" + e.year), i]).sort((o, i) => o[0] - i[0]), o = []; r.forEach(([, i], s) => (o[i] = s + 1)); return o.length === n.length ? o : t; } catch (r) { return t; }
 }
-function nkStraight(e) { return e.dist <= 1400 && /Newmarket|Ascot|York|Curragh|Deauville|Chantilly|Flemington|Niigata/.test(e.course) && !e.jumps; }
+function nkStraight(e) { return !!nkTrackP(e)?.straight; }
 function nkDrawEdge(e, a, n) {
   if (e.jumps || n < 8 || nkStraight(e)) return 0;
   let t = nkTrackOf(e), r = Math.ceil(n / 3);
@@ -32997,7 +33044,7 @@ function k6({ onStart: e }) {
     className: "title",
     children: [
       d("h1", { children: "\uD83C\uDFC7 Racing Dynasty" }),
-      p("p", { className: "muted", children: ["v0.8 · build ", "03Jan-nk19"] }),
+      p("p", { className: "muted", children: ["v0.8 · build ", "03Jan-nk20"] }),
       Array.from({ length: B0 }, (c, u) => u + 1).map((c) => {
         let u = _l(c);
         return p(
@@ -33759,6 +33806,7 @@ function R6({ st: e, h: a, close: n, commit: t, openRace: r, pickRace: o }) {
       }),
       e.settings.debug && d(E3, { st: e, cat: "horses", id: a.id, commit: t }),
       d(nkNoTrainerBox, { st: e, h: a, commit: t }),
+      nkHand(a) && nkHandKnown(a) && d("div", { className: "small muted", children: `↪️ Goes best ${nkHand(a) === "L" ? "left" : "right"}-handed.` }),
       a.owner === "player" && !a.dead && d(nkCheatRow, { st: e, id: a.id, commit: t, kinds: a.role === "broodmare" ? ["fertile", "genes", ...(a.injury ? ["heal"] : [])] : a.retired || a.role ? (a.injury ? ["heal"] : []) : ["lucky", "jockey", ...(a.injury ? ["heal"] : [])] }),
       f && !a.role && d(nkGearBox, { st: e, h: a, commit: t }),
       f && !a.role && nkStringOn(e) &&
@@ -42145,7 +42193,7 @@ m5().finally(() => {
   Gy(document.getElementById("root")).render(d(V1, {}));
 });
 
-globalThis.__nk = { nkHomeEdge, nkTrainerKind, nkImports, nkNatYear, nkStudSync, nkBreed, Ou, nkBreedApply, sD, uD, M, nk2yo, Hi, Qf, nkAgentPlace, nkStewards, nkGearEdge, nkGearType, Bo, H, M1, nkMemo, nkMemoRace, nkRollAdd, nkRollOf, nkReign, nkReignEnd, nkReignYear, nkCallback, nkLinesYear, nkGoalOptions, nkGoalsJudge, nkYearEnd, O1, nkRepInit };
+globalThis.__nk = { nkTrackData, nkTrackText, nkTrackFit, hb, nkHomeEdge, nkTrainerKind, nkImports, nkNatYear, nkStudSync, nkBreed, Ou, nkBreedApply, sD, uD, M, nk2yo, Hi, Qf, nkAgentPlace, nkStewards, nkGearEdge, nkGearType, Bo, H, M1, nkMemo, nkMemoRace, nkRollAdd, nkRollOf, nkReign, nkReignEnd, nkReignYear, nkCallback, nkLinesYear, nkGoalOptions, nkGoalsJudge, nkYearEnd, O1, nkRepInit };
 
 // real pedigrees added for well-known stallions (sire, dam)
 var nkPedAdd = {"Bayside Boy": ["New Bay", "Alava"], "Good Magic": ["Curlin", "Glinda the Good"], "Practical Joke": ["Into Mischief", "Halo Humor"], "Too Darn Hot": ["Dubawi", "Dar Re Mi"], "Study Of Man": ["Deep Impact", "Second Happiness"], "Baaeed": ["Sea The Stars", "Aghareed"], "Blue Point": ["Shamardal", "Scarlett Rose"], "Churchill": ["Galileo", "Meow"], "No Nay Never": ["Scat Daddy", "Cat's Eye Witness"], "Saxon Warrior": ["Deep Impact", "Maybe"], "St Mark's Basilica": ["Siyouni", "Cabaret"], "Starspangledbanner": ["Choisir", "Gold Anthem"], "Ten Sovereigns": ["No Nay Never", "Seeking Solace"], "Persian King": ["Kingman", "Pretty Please"], "Almanzor": ["Wootton Bassett", "Darkova"], "Ace Impact": ["Cracksman", "Absolutly Me"], "Vadeni": ["Churchill", "Vaderana"], "Rey de Oro": ["King Kamehameha", "La Dorada"], "Satono Diamond": ["Deep Impact", "Malpensa"], "Efforia": ["Epiphaneia", "Katies Heart"], "Capitalist": ["Written Tycoon", "Kitalpha"], "Extreme Choice": ["Not A Single Doubt", "Extremely"], "I Am Invincible": ["Invincible Spirit", "Cannarelle"], "Pierro": ["Lonhro", "Miss Right Note"], "Russian Revolution": ["Snitzel", "Ballet d'Amour"], "Written Tycoon": ["Iglesia", "Party Miss"], "Bolt d'Oro": ["Medaglia d'Oro", "Globe Trot"], "Charlatan": ["Speightstown", "Authenticity"], "Corniche": ["Quality Road", "Wasted Tears"], "Cyberknife": ["Gun Runner", "Awesome Flower"], "Elite Power": ["Curlin", "Broadway's Alibi"], "Instilled Regard": ["Arch", "Enhancing"], "Jack Christopher": ["Munnings", "Rushin No Blushin"], "Jackie's Warrior": ["Maclean's Music", "Unicorn Girl"], "Liam's Map": ["Unbridled's Song", "Miss Macy Sue"], "Maclean's Music": ["Distorted Humor", "Forest Music"], "Mage": ["Good Magic", "Puca"], "Mandaloun": ["Into Mischief", "Brooch"], "McKinzie": ["Street Sense", "Runway Model"], "Mitole": ["Eskendereya", "Indian Miss"], "Mo Donegal": ["Uncle Mo", "Callingmissbrown"], "National Treasure": ["Quality Road", "Treasure"], "Olympiad": ["Speightstown", "Tokyo Time"], "Omaha Beach": ["War Front", "Charming"], "Sierra Leone": ["Gun Runner", "Heavenly Love"], "Street Sense": ["Street Cry", "Bedazzle"], "Taiba": ["Gun Runner", "Needmore Flattery"], "Twirling Candy": ["Candy Ride", "House of Danzing"], "Union Rags": ["Dixie Union", "Tempo"], "Volatile": ["Violence", "Melody Lady"], "Zandon": ["Upstart", "Memories Prevail"], "Acclamation": ["Unusual Heat", "Winning in Style"], "Showcasing": ["Oasis Dream", "Arabesque"], "Sea The Moon": ["Sea The Stars", "Sanwa"], "Pinatubo": ["Shamardal", "Lava Flow"], "Perfect Power": ["Ardad", "Sagely"], "Palace Pier": ["Kingman", "Beach Frolic"], "Mostahdaf": ["Frankel", "Handassa"], "Mohaather": ["Showcasing", "Roodeye"], "Havana Grey": ["Havana Gold", "Blanc de Chine"], "Golden Horn": ["Cape Cross", "Fleche d'Or"], "Chaldean": ["Frankel", "Suelita"], "Ardad": ["Kodiac", "Good Clodora"], "Australia": ["Galileo", "Ouija Board"], "Blackbeard": ["No Nay Never", "Muirin"], "Calyx": ["Kingman", "Helleborine"], "Cotai Glory": ["Exceed And Excel", "Continua"], "Dawn Approach": ["New Approach", "Hymn of the Dawn"], "Earthlight": ["Shamardal", "Winters Moon"], "Ghaiyyath": ["Dubawi", "Nightime"], "Gleneagles": ["Galileo", "You'resothrilling"], "Hurricane Lane": ["Frankel", "Gale Force"], "Kodiac": ["Danehill", "Rafha"], "Little Big Bear": ["No Nay Never", "Adventure Seeker"], "Magna Grecia": ["Invincible Spirit", "Cabaret"], "Mehmas": ["Acclamation", "Lucina"], "Native Trail": ["Oasis Dream", "Needleleaf"], "New Bay": ["Dubawi", "Cinnamon Bay"], "Paddington": ["Siyouni", "Modern Eagle"], "Phoenix of Spain": ["Lope de Vega", "Lucky Clio"], "Sioux Nation": ["Scat Daddy", "Dream the Blues"], "Sottsass": ["Siyouni", "Starlet's Sister"], "Teofilo": ["Galileo", "Speirbhean"], "Waldgeist": ["Galileo", "Waldlerche"], "Goken": ["Kendargent", "Gooseley Chope"], "Hello Youmzain": ["Kodiac", "Spasha"], "Intello": ["Galileo", "Impressionnante"], "Kendargent": ["Kendor", "Pax Bella"], "Muhaarar": ["Oasis Dream", "Tahrir"], "Postponed": ["Dubawi", "Ever Rigg"], "Recoletos": ["Whipper", "Highphar"], "Victor Ludorum": ["Shamardal", "Antiquities"], "Wooded": ["Wootton Bassett", "Frida La Blonde"], "Zarak": ["Dubawi", "Zarkava"], "Big Rock": ["Rock of Gibraltar", "Hardiyna"], "Sealiway": ["Galiway", "Kensea"], "Al Wukair": ["Dream Ahead", "Macheera"], "Brametot": ["Rajsaman", "Morning Light"], "Le Havre": ["Noverre", "Marie Rheinberg"], "Suave Richard": ["Heart's Cry", "Pirramimma"], "Drefong": ["Gio Ponti", "Eltimaas"], "Henny Hughes": ["Hennessy", "Meadow Flyer"], "Mind Your Biscuits": ["Posse", "Jazzmane"], "Saturnalia": ["Lord Kanaloa", "Cesario"], "Leontes": ["King Kamehameha", "Cesario"], "Satono Crown": ["Marju", "Jioconda"], "Mikki Isle": ["Deep Impact", "Star Isle"], "Kinshasa no Kiseki": ["Fuji Kiseki", "Keltshaan"], "Copano Rickey": ["Gold Allure", "Copano Nikita"], "Sinister Minister": ["Old Trieste", "Sweet Minister"], "Mozu Ascot": ["Frankel", "India"], "Fiero": ["Deep Impact", "Ruby"], "Big Arthur": ["Sakura Bakushin O", "Siyabona"], "Danon Premium": ["Deep Impact", "Indiana Gal"], "Fierement": ["Deep Impact", "Lune d'Or"], "World Premiere": ["Deep Impact", "Mandela"], "Shahryar": ["Deep Impact", "Dubai Majesty"], "Titleholder": ["Duramente", "Mowen"], "Geoglyph": ["Drefong", "Aromatico"], "Jack d'Or": ["Maurice", "Ravioli"], "Panthalassa": ["Lord Kanaloa", "Miss Pemberley"], "Just a Way": ["Heart's Cry", "Sibyl"], "Bricks and Mortar": ["Giant's Causeway", "Beyond the Waves"], "Nadal": ["Blame", "Ascending Angel"], "Cafe Pharoah": ["American Pharoah", "Mary's Follies"], "Chrysoberyl": ["Gold Allure", "Chrysoprase"], "Ushba Tesoro": ["Orfevre", "Millefeui Attach"], "Danon Smash": ["Lord Kanaloa", "Spinning Wildcat"], "Admire Mars": ["Daiwa Major", "Via Medici"], "Stay Foolish": ["Stay Gold", "Kauai Lane"], "Logotype": ["Lohengrin", "Stereotype"], "Rulership": ["King Kamehameha", "Air Groove"], "Lemon Pop": ["Lemon Drop Kid", "Unreachable"], "Pyro": ["Pulpit", "Wild Vision"], "Adayar": ["Frankel", "Anna Salai"], "Gold Ship": ["Stay Gold", "Point Flag"], "Anamoe": ["Street Boss", "Anamato"], "Bivouac": ["Exceed And Excel", "Dazzler"], "Brazen Beau": ["I Am Invincible", "Sansadee"], "Broadsiding": ["Too Darn Hot", "Speedway"], "Castelvecchio": ["Dundeel", "St Therese"], "City Of Troy": ["Justify", "Together Forever"], "Dubious": ["Not A Single Doubt", "Suspicieuse"], "Dundeel": ["High Chaparral", "Stareel"], "Farnan": ["Not A Single Doubt", "Tallow"], "Hanseatic": ["Street Boss", "Itameri"], "Home Affairs": ["I Am Invincible", "Miss Interiors"], "Kermadec": ["Teofilo", "Hy Fuji"], "Ole Kirk": ["Written Tycoon", "Naturale"], "Pierata": ["Pierro", "November Flight"], "Pride Of Dubai": ["Street Cry", "Al Anood"], "Shamus Award": ["Snitzel", "Sunset Express"], "Shinzo": ["Snitzel", "Samaready"], "Sizzling": ["Snitzel", "Admirelle"], "So You Think": ["High Chaparral", "Triassic"], "Spirit of Boom": ["Sequalo", "Temple Spirit"], "Stay Inside": ["Extreme Choice", "Nothin' Leica Storm"], "Street Boss": ["Street Cry", "Blushing Ogygian"], "Switzerland": ["Snitzel", "Ms Bad Behavior"], "Tagaloa": ["Lord Kanaloa", "Vasilissa"], "Trapeze Artist": ["Snitzel", "Treppes"], "Wandjina": ["Snitzel", "La Bamba"], "Wild Ruler": ["Snitzel", "Gypsy Robin"], "Frosted": ["Tapit", "Fast Cookie"], "Blame": ["Arch", "Liable"], "Audible": ["Into Mischief", "Blue Devil Bel"], "Maxfield": ["Street Sense", "Velvety"], "Cairo Prince": ["Pioneerof the Nile", "Holy Bubbette"], "Goldencents": ["Into Mischief", "Golden Works"], "Oscar Performance": ["Kitten's Joy", "Devine Actress"], "Girvin": ["Tale of Ekati", "Catch the Moon"], "Country House": ["Lookin At Lucky", "Quake Lake"], "Rombauer": ["Twirling Candy", "Cashmere"], "Early Voting": ["Gun Runner", "Amour d'Ete"], "Mystik Dan": ["Goldencents", "Ma'am"], "Seize the Grey": ["Arrogate", "Smart Shopping"], "Dornoch": ["Good Magic", "Puca"], "Golden Pal": ["Uncle Mo", "Lady Shipman"], "Tacitus": ["Tapit", "Close Hatches"], "Sir Winston": ["Awesome Again", "La Gran Bailadora"], "Lexitonian": ["Speightstown", "Riviera Romper"], "Arabian Knight": ["Uncle Mo", "Borealis Night"], "Angel of Empire": ["Classic Empire", "Armony's Angel"], "Tapit Trice": ["Tapit", "Danzatrice"], "Country Grammer": ["Tonalist", "Arabian Song"], "Charge It": ["Tapit", "I'll Take Charge"], "Dialed In": ["Mineshaft", "Miss Doolittle"], "Oxbow": ["Awesome Again", "Tizamazing"], "Midshipman": ["Unbridled's Song", "Fleet Lady"], "Take Charge Indy": ["A.P. Indy", "Take Charge Lady"], "Tale of Ekati": ["Tale of the Cat", "Silence Beauty"], "Temple City": ["Dynaformer", "Curriculum"], "Karakontie": ["Bernstein", "Sun Is Up"], "Kantharos": ["Lion Heart", "Contessa Halo"], "Known Agenda": ["Curlin", "Byrama"], "Greatest Honour": ["Tapit", "Tiffany's Honour"], "Mystic Guide": ["Ghostzapper", "Music Note"], "Promises Fulfilled": ["Shackleford", "Marquee Delivery"], "Raging Bull": ["Dark Angel", "Rosa Bonheur"], "Rock Your World": ["Candy Ride", "Charm the Maker"], "Senor Buscador": ["Mineshaft", "Rose's Desert"], "Happy Saver": ["Super Saver", "Happy Week"], "Highly Motivated": ["Into Mischief", "Strong Incentive"], "Independence Hall": ["Constitution", "Kalahari Cat"], "Instagrand": ["Into Mischief", "Assets of War"], "Gunite": ["Gun Runner", "Simple Surprise"], "Honor A. P.": ["Honor Code", "Hollywood Story"], "Army Mule": ["Friesan Fire", "Crafty Toast"], "Bravazo": ["Awesome Again", "Tiz o' Gold"], "Basin": ["Liam's Map", "Appenzell"], "By My Standards": ["Goldencents", "A Jealous Woman"], "Complexity": ["Maclean's Music", "Goldfield"], "Mo Town": ["Uncle Mo", "Grazie Mille"], "Maximus Mischief": ["Into Mischief", "Reina Maria"], "Silver State": ["Hard Spun", "Supreme"], "Speaker's Corner": ["Street Sense", "Tyburn Brook"], "Aloha West": ["Hard Spun", "Island Bound"], "Muth": ["Good Magic", "Hoppa"], "Locked": ["Gun Runner", "Luna Rosa"], "Mindframe": ["Constitution", "Walk of Stars"], "Carl Spackler": ["Lope de Vega", "Zindaya"], "Casa Creed": ["Jimmy Creed", "Achalaya"], "Jimmy Creed": ["Distorted Humor", "Hookedonthefeelin"], "Cogburn": ["Not This Time", "In a Jif"], "Dr. Schivel": ["Violence", "Lil Nugget"], "Drain the Clock": ["Maclean's Music", "Manki"], "Pappacap": ["Gun Runner", "Pappascat"], "Pinehurst": ["Twirling Candy", "Giant Win"], "Newgate": ["Into Mischief", "Majesty"], "Citizen Bull": ["Into Mischief", "No Joke"], "Chancer McPatrick": ["McKinzie", "Bernadreamy"], "Domestic Product": ["Practical Joke", "Goods and Services"], "First Mission": ["Street Sense", "Elude"], "Annapolis": ["War Front", "My Miss Sophia"], "Arabian Lion": ["Justify", "Unbound"], "Blazing Sevens": ["Good Magic", "Trophy Girl"], "Proxy": ["Tapit", "Panty Raid"], "Scalding": ["Nyquist", "Hot Water"], "Straight No Chaser": ["Speightster", "Margarita Friday"], "Idol": ["Curlin", "Marion Ravenwood"], "Modernist": ["Uncle Mo", "Symbolic Gesture"], "Nashville": ["Speightstown", "Veronique"]};
