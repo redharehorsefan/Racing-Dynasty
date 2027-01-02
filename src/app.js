@@ -19125,10 +19125,10 @@ var nkNAR = new Set(["Oi", "Kawasaki", "Funabashi", "Urawa", "Morioka", "Mombets
 var nkTrackData = {
   // United States and Canada: flat left-handed ovals, short straights, firm turf
   "Santa Anita": [302, "L", 0, 0, 1, -1, 0, ""], "Churchill Downs": [376, "L", 0, 0, 1, 0, 0, ""], "Belmont Park": [334, "L", 0, 0, 0, 0, 0, "d"], Saratoga: [349, "L", 0, 0, 1, 0, 0, ""],
-  "Del Mar": [280, "L", 0, 0, 2, -1, 0, ""], "Gulfstream Park": [290, "L", 0, 0, 2, -1, 0, ""], Keeneland: [357, "L", 0, 0, 1, 0, 0, ""], Aqueduct: [352, "L", 0, 0, 1, 0, 0, "d"],
-  "Laurel Park": [410, "L", 0, 0, 0, 0, 0, ""], Pimlico: [351, "L", 0, 0, 2, 0, 0, ""], "Fair Grounds": [410, "L", 0, 0, 1, 0, 0, ""], "Oaklawn Park": [352, "L", 0, 0, 2, 0, 0, ""],
-  "Lone Star Park": [283, "L", 0, 0, 1, -1, 0, ""], "Kentucky Downs": [400, "L", 1, 2, 1, 0, 0, ""], Woodbine: [440, "L", 0, 0, 0, 0, 0, ""], "Monmouth Park": [302, "L", 0, 0, 1, 0, 0, ""],
-  Parx: [300, "L", 0, 0, 1, 0, 0, "d"], "Tampa Bay Downs": [320, "L", 0, 0, 1, 0, 0, "d"], "Los Alamitos": [420, "L", 0, 0, 1, -1, 0, ""],
+  "Del Mar": [280, "L", 0, 0, 2, -1, 0, ""], "Gulfstream Park": [274, "L", 0, 0, 2, -1, 0, ""], Keeneland: [357, "L", 0, 1, 1, 0, 0, ""], Aqueduct: [352, "L", 0, 0, 1, 0, 0, "d"],
+  "Laurel Park": [332, "L", 0, 1, 0, 0, 0, ""], Pimlico: [351, "L", 0, 0, 2, 0, 0, ""], "Fair Grounds": [410, "L", 0, 0, 1, 0, 0, ""], "Oaklawn Park": [352, "L", 0, 0, 2, 0, 0, ""],
+  "Lone Star Park": [283, "L", 0, 0, 1, -1, 0, ""], "Kentucky Downs": [427, "L", 2, 2, 1, 0, 0, ""], Woodbine: [440, "L", 0, 0, 0, 0, 0, ""], "Monmouth Park": [302, "L", 0, 0, 1, 0, 0, ""],
+  Parx: [297, "L", 0, 0, 1, 0, 0, "d"], "Tampa Bay Downs": [297, "L", 0, 0, 1, 0, 0, "d"], "Los Alamitos": [420, "L", 0, 0, 1, -1, 0, ""],
   // Britain and Ireland: every course different, softer ground
   Cork: [700, "R", 0, 0, 0, 0.5, 1207, ""], "Gowran Park": [600, "R", 1, 1, 0, 1, 0, ""], Navan: [700, "L", 2, 1, 0, 1, 1207, ""], Galway: [400, "R", 2, 2, 2, 0.5, 0, ""],
   Tipperary: [500, "L", 0, 0, 1, 0.5, 1006, ""], Limerick: [600, "R", 1, 1, 0, 1.5, 0, ""], Fairyhouse: [600, "R", 1, 0, 0, 1, 0, ""], "Down Royal": [700, "R", 0, 1, 0, 0.5, 0, ""],
@@ -19174,6 +19174,10 @@ for (let [nkA, nkB] of [["Köln", "Cologne"], ["München", "Munich"], ["Capannel
 // inner ovals: a shorter run-in at some distances
 // races that start from a back-straight chute and go round one bend only (from the course plans)
 var nkOneTurn = { Meydan: { dirt: 1600, turf: 2000 }, "King Abdulaziz": { dirt: 1800, turf: 1351 } };
+// US ovals: sprints leave a backstretch chute and take one turn; some tracks have a one-turn mile (Belmont up to nine furlongs)
+for (let e of ["Santa Anita", "Keeneland", "Del Mar", "Pimlico", "Oaklawn Park", "Monmouth Park", "Parx", "Fair Grounds", "Tampa Bay Downs", "Los Alamitos", "Lone Star Park", "Woodbine", "BC_HOST"]) nkOneTurn[e] = { dirt: 1410, turf: e === "Santa Anita" ? 1320 : 1110 };
+for (let e of ["Churchill Downs", "Saratoga", "Gulfstream Park", "Aqueduct", "Laurel Park"]) nkOneTurn[e] = { dirt: 1610, turf: 1110 };
+nkOneTurn["Belmont Park"] = { dirt: 1820, turf: 1410 };
 function nkOne(e) { let a = nkOneTurn[e.course]; return !!a && e.dist <= a[e.surface === "dirt" ? "dirt" : "turf"]; }
 var nkInner = { "King Abdulaziz": [350, [1200, 1351, 2100, 3000]], Hanshin: [357, [1200, 1400, 2000, 2200, 3000]], Kyoto: [328, [1200, 2000]], Niigata: [359, [1200, 1400, 2200, 2400]] };
 function nkTrackP(e) { let a = nkTrackData[e.course]; return !a || e.jumps ? null : { st: e.surface === "dirt" && a[8] ? a[8] : e.surface !== "dirt" && nkInner[e.course]?.[1].includes(e.dist) ? nkInner[e.course][0] : a[0], dir: a[1], hill: a[2], und: a[3], turn: nkOne(e) ? 0 : a[4], one: nkOne(e) && !(a[6] > 0 && e.dist <= a[6] + 12 && e.surface !== "dirt"), go: a[5], sc: a[6], deep: a[7].includes("d") && e.surface === "dirt", down: a[7].includes("x"), straight: a[6] > 0 && e.dist <= a[6] + 12 && e.surface !== "dirt" }; }
@@ -24103,24 +24107,24 @@ var EN = (e) => (e >= 1e6 ? "The ring falls silent; then the hammer comes down. 
 var J = (e, a, n, t = {}) => ({ hand: e, shape: "oval", lap: a, home: n, ...t }),
   bD = {
     "Santa Anita": J("L", 1609, 300, { outer: "dirt", inner: "turf", innerLap: 1430, note: "Dirt oval round the inner turf; the 6½f downhill turf course starts on the hillside" }),
-    "Churchill Downs": J("L", 1609, 376, { outer: "dirt", inner: "turf", innerLap: 1400, note: "The Twin Spires: a 1-mile dirt oval, 1,234ft stretch" }),
+    "Churchill Downs": J("L", 1609, 376, { outer: "dirt", inner: "turf", innerLap: 1400, note: "The Twin Spires: a 1-mile dirt oval, 1,234ft stretch; one-turn mile from the chute, the Derby starts in the stretch chute" }),
     "Belmont Park": J("L", 2414, 333, { outer: "dirt", inner: "turf", innerLap: 2100, note: "Big Sandy: the 1½-mile oval, sweeping turns" }),
     Saratoga: J("L", 1810, 350, { outer: "dirt", inner: "turf", innerLap: 1600, note: "The Spa: 1⅛-mile oval, two turf courses inside" }),
     Keeneland: J("L", 1710, 356, { outer: "dirt", inner: "turf", innerLap: 1500, note: "1 1/16-mile oval; long run from the chute" }),
     "Del Mar": J("L", 1609, 280, { outer: "dirt", inner: "turf", innerLap: 1400, note: "Where the turf meets the surf; short stretch" }),
-    "Gulfstream Park": J("L", 1810, 300, { outer: "dirt", inner: "turf", innerLap: 1600 }),
+    "Gulfstream Park": J("L", 1810, 274, { outer: "dirt", inner: "turf", innerLap: 1600, note: "An 898ft stretch, the shortest of the major dirt tracks; one-turn mile from the chute" }),
     Aqueduct: J("L", 1810, 350, { outer: "dirt", inner: "dirt", innerLap: 1609, note: "The Big A; winter racing on the inner dirt" }),
-    "Laurel Park": J("L", 1810, 350, { outer: "dirt", inner: "turf", innerLap: 1500 }),
+    "Laurel Park": J("L", 1810, 332, { outer: "dirt", inner: "turf", innerLap: 1500 }),
     Pimlico: J("L", 1609, 350, { outer: "dirt", inner: "turf", innerLap: 1400, note: "Old Hilltop: tight turns" }),
     "Fair Grounds": J("L", 1810, 408, { outer: "dirt", inner: "turf", innerLap: 1600, note: "A 1,346ft stretch, one of the longest in America" }),
     "Oaklawn Park": J("L", 1609, 350),
     "Lone Star Park": J("L", 1609, 300),
     "Monmouth Park": J("L", 1609, 300),
     Parx: J("L", 1609, 300),
-    "Tampa Bay Downs": J("L", 1609, 300),
-    "Los Alamitos": J("L", 1609, 170),
+    "Tampa Bay Downs": J("L", 1609, 297),
+    "Los Alamitos": J("L", 1609, 421, { note: "A 1,380ft stretch, the longest of any US dirt oval" }),
     Woodbine: J("L", 2414, 400),
-    "Kentucky Downs": J("R", 2133, 400, { shape: "pear", pear: 0.7, hill: !0, note: "European-style, undulating" }),
+    "Kentucky Downs": J("L", 2133, 427, { shape: "pear", pear: 0.7, hill: !0, note: "All-turf kidney course: downhill on the back, a right-hand dogleg, then uphill to the wire" }),
     "Far Hills": J("L", 2000, 300),
     BC_HOST: J("L", 1609, 300),
     Tokyo: J("L", 2083, 525, { outer: "turf", inner: "dirt", innerLap: 1899, hillAt: [460], note: "Wide, fair, left-handed; 525m straight with a rise" }),
@@ -33132,7 +33136,7 @@ function k6({ onStart: e }) {
     className: "title",
     children: [
       d("h1", { children: "\uD83C\uDFC7 Racing Dynasty" }),
-      p("p", { className: "muted", children: ["v0.8 · build ", "03Jan-nk24"] }),
+      p("p", { className: "muted", children: ["v0.8 · build ", "03Jan-nk25"] }),
       Array.from({ length: B0 }, (c, u) => u + 1).map((c) => {
         let u = _l(c);
         return p(
