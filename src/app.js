@@ -19172,8 +19172,11 @@ Object.assign(nkTrackData, {
 });
 for (let [nkA, nkB] of [["Köln", "Cologne"], ["München", "Munich"], ["Capannelle", "Capannelle (Rome)"], ["San Siro", "San Siro (Milan)"], ["Gulfstream", "Gulfstream Park"], ["Oaklawn", "Oaklawn Park"], ["Belmont", "Belmont Park"], ["Monmouth", "Monmouth Park"], ["Churchill", "Churchill Downs"]]) nkTrackData[nkA] = nkTrackData[nkB];
 // inner ovals: a shorter run-in at some distances
-var nkInner = { Hanshin: [357, [1200, 1400, 2000, 2200, 3000]], Kyoto: [328, [1200, 2000]], Niigata: [359, [1200, 1400, 2200, 2400]] };
-function nkTrackP(e) { let a = nkTrackData[e.course]; return !a || e.jumps ? null : { st: e.surface === "dirt" && a[8] ? a[8] : e.surface !== "dirt" && nkInner[e.course]?.[1].includes(e.dist) ? nkInner[e.course][0] : a[0], dir: a[1], hill: a[2], und: a[3], turn: a[4], go: a[5], sc: a[6], deep: a[7].includes("d") && e.surface === "dirt", down: a[7].includes("x"), straight: a[6] > 0 && e.dist <= a[6] + 12 && e.surface !== "dirt" }; }
+// races that start from a back-straight chute and go round one bend only (from the course plans)
+var nkOneTurn = { Meydan: { dirt: 1600, turf: 2000 }, "King Abdulaziz": { dirt: 1800, turf: 1351 } };
+function nkOne(e) { let a = nkOneTurn[e.course]; return !!a && e.dist <= a[e.surface === "dirt" ? "dirt" : "turf"]; }
+var nkInner = { "King Abdulaziz": [350, [1200, 1351, 2100, 3000]], Hanshin: [357, [1200, 1400, 2000, 2200, 3000]], Kyoto: [328, [1200, 2000]], Niigata: [359, [1200, 1400, 2200, 2400]] };
+function nkTrackP(e) { let a = nkTrackData[e.course]; return !a || e.jumps ? null : { st: e.surface === "dirt" && a[8] ? a[8] : e.surface !== "dirt" && nkInner[e.course]?.[1].includes(e.dist) ? nkInner[e.course][0] : a[0], dir: a[1], hill: a[2], und: a[3], turn: nkOne(e) ? 0 : a[4], one: nkOne(e) && !(a[6] > 0 && e.dist <= a[6] + 12 && e.surface !== "dirt"), go: a[5], sc: a[6], deep: a[7].includes("d") && e.surface === "dirt", down: a[7].includes("x"), straight: a[6] > 0 && e.dist <= a[6] + 12 && e.surface !== "dirt" }; }
 // the old tag letters, still used by the draw rules
 function nkTrackOf(e) { let a = nkTrackP(e); return a ? (a.turn === 2 ? "T" : "") + (a.st >= 500 ? "L" : "") + (a.hill ? "H" : "") + (a.und ? "U" : "") + (a.deep ? "D" : "") + (a.turn === 0 ? "G" : "") : ""; }
 function nkTrackText(e) {
@@ -19182,7 +19185,8 @@ function nkTrackText(e) {
   let n = [], t = [];
   n.push(a.straight ? "Run on the straight course" : a.dir === "L" ? "Left-handed" : "Right-handed");
   n.push(a.straight ? "no turns at all" : a.st >= 700 ? `a very long ${a.st}m home straight` : a.st >= 480 ? `a long ${a.st}m straight` : a.st >= 340 ? `a ${a.st}m straight` : `a short ${a.st}m straight`);
-  if (!a.straight) n.push(a.turn === 2 ? "tight turns" : a.turn === 0 ? "wide, sweeping turns" : "fair turns");
+  if (a.one) n.push("one bend only, after a long run down the back from the chute");
+  else if (!a.straight) n.push(a.turn === 2 ? "tight turns" : a.turn === 0 ? "wide, sweeping turns" : "fair turns");
   if (a.hill === 2) n.push("a stiff climb to the line"); else if (a.hill === 1) n.push("a rising finish");
   if (a.und === 2) n.push("switchback gradients and cambers"); else if (a.und === 1) n.push("some undulations");
   if (a.down && !a.straight) n.push("a downhill run into the straight");
@@ -24166,9 +24170,9 @@ var J = (e, a, n, t = {}) => ({ hand: e, shape: "oval", lap: a, home: n, ...t })
     Compiègne: J("R", 2000, 400),
     Pau: J("L", 1800, 350),
     "Cagnes-sur-Mer": J("L", 1800, 350),
-    Meydan: J("L", 2400, 400, { outer: "turf", inner: "dirt", innerLap: 1750, note: "Left-handed; turf outside the dirt" }),
+    Meydan: J("L", 2400, 450, { outer: "turf", inner: "dirt", innerLap: 1750, straight: 1200, note: "Left-handed; turf outside the dirt. Turf sprints run down the straight; races to 2000m on turf and 1600m on dirt start from chutes and take one bend" }),
     "Jebel Ali": J("R", 1800, 350, { hillAt: [300], note: "Desert dirt with an uphill finish" }),
-    "King Abdulaziz": J("L", 2000, 400, { outer: "dirt", inner: "turf", innerLap: 1750, note: "Riyadh: home of the Saudi Cup" }),
+    "King Abdulaziz": J("L", 2000, 400, { outer: "dirt", inner: "turf", innerLap: 1800, note: "Riyadh: dirt outside the turf. The Saudi Cup runs 1800m from the back chute round one bend" }),
     Hamburg: J("R", 2000, 450),
     "Baden-Baden": J("L", 2400, 500, { shape: "pear", pear: 0.7 }),
     Cologne: J("R", 2000, 500),
@@ -28181,7 +28185,8 @@ function nkStalls(e, a, n, t) {
 }
 function nkStraight(e) { return !!nkTrackP(e)?.straight; }
 function nkDrawEdge(e, a, n) {
-  if (e.jumps || n < 8 || nkStraight(e)) return 0;
+  if (e.jumps || n < 8 || nkStraight(e) || nkOne(e)) return 0;
+  if (nkOneTurn[e.course]) return a <= 3 ? 0.04 : a > n - 3 ? -0.04 : 0;
   let t = nkTrackOf(e), r = Math.ceil(n / 3);
   if (t.includes("T") && e.dist <= 1800) return a <= r ? 0.05 : a > n - r ? -0.05 : 0;
   if (t.includes("L")) return 0;
@@ -28190,6 +28195,8 @@ function nkDrawEdge(e, a, n) {
 function nkDrawWord(e, a) {
   if (e.jumps || a < 8) return "";
   if (nkStraight(e)) return "Straight course: the draw is not a factor.";
+  if (nkOne(e)) return "A long run to the only bend: the draw matters little.";
+  if (nkOneTurn[e.course]) return "They start in the home straight and meet the first bend early: a low draw helps.";
   let n = nkTrackOf(e);
   return n.includes("T") && e.dist <= 1800 ? "Low draws are a real help round these turns." : n.includes("L") ? "The draw matters little here." : e.dist <= 1400 ? "A low draw is a small help over this trip." : "";
 }
@@ -33108,7 +33115,7 @@ function k6({ onStart: e }) {
     className: "title",
     children: [
       d("h1", { children: "\uD83C\uDFC7 Racing Dynasty" }),
-      p("p", { className: "muted", children: ["v0.8 · build ", "03Jan-nk22"] }),
+      p("p", { className: "muted", children: ["v0.8 · build ", "03Jan-nk23"] }),
       Array.from({ length: B0 }, (c, u) => u + 1).map((c) => {
         let u = _l(c);
         return p(
