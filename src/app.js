@@ -9440,7 +9440,14 @@ var M = {
         { c: "Munich", months: [5, 6, 7, 8, 9, 10, 11], turf: 1 },
         { c: "Hoppegarten", months: [5, 6, 7, 8, 9, 10], turf: 1 },
       ],
-      classes: [],
+      classes: [
+        { g: "MSW", name: "Maidenrennen", purse: 8000, maiden: !0 },
+        { g: "CLM", name: "Ausgleich IV", purse: 6000 },
+        { g: "ALW", name: "Ausgleich III", purse: 9000 },
+        { g: "ALW", name: "Ausgleich II", purse: 14000 },
+        { g: "Stakes", name: "Ausgleich I", purse: 22000 },
+        { g: "Listed", name: "Listenrennen", purse: 28000 },
+      ],
       gradedNames: ["Grosser Preis von Dusseldorf", "Hansa-Preis", "Union-Rennen", "Oleander-Rennen", "Grosser Hansa"],
       gradedFmt: (e) => e,
       sires: [],
@@ -9460,7 +9467,13 @@ var M = {
         { c: "San Siro (Milan)", months: [4, 5, 6, 9, 10, 11], turf: 1 },
         { c: "Capannelle (Rome)", months: [3, 4, 5, 10, 11], turf: 1 },
       ],
-      classes: [],
+      classes: [
+        { g: "MSW", name: "Premio (Maiden)", purse: 9000, maiden: !0 },
+        { g: "CLM", name: "Premio (Vendere)", purse: 6000 },
+        { g: "ALW", name: "Premio (Handicap)", purse: 11000 },
+        { g: "Stakes", name: "Premio (Condizionata)", purse: 18000 },
+        { g: "Listed", name: "Premio (Listed)", purse: 40000 },
+      ],
       gradedNames: ["Premio Ribot", "Premio Presidente della Repubblica", "Premio Federico Tesio", "Oaks d'Italia", "Derby Italiano"],
       gradedFmt: (e) => e,
       sires: [],
@@ -9481,7 +9494,14 @@ var M = {
         { c: "Kenilworth", months: [1, 2, 3, 11, 12], turf: 1 },
         { c: "Turffontein", months: [3, 4, 9, 10, 11], turf: 1 },
       ],
-      classes: [],
+      classes: [
+        { g: "MSW", name: "Maiden Plate", purse: 9000, maiden: !0 },
+        { g: "CLM", name: "MR 72 Handicap", purse: 8000 },
+        { g: "ALW", name: "MR 88 Handicap", purse: 11000 },
+        { g: "ALW", name: "Graduation Plate", purse: 12000 },
+        { g: "Stakes", name: "Pinnacle Stakes", purse: 16000 },
+        { g: "Listed", name: "Listed Stakes", purse: 18000 },
+      ],
       gradedNames: ["Gold Challenge", "Champions Cup", "Cape Derby", "Daily News", "Gold Cup (Greyville)"],
       gradedFmt: (e) => e,
       sires: [],
@@ -9501,8 +9521,15 @@ var M = {
         { c: "Palermo", months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], turf: 0 },
         { c: "San Isidro", months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], turf: 1 },
       ],
-      classes: [],
-      gradedNames: ["Gran Premio Jockey Club (Palermo)", "Gran Premio de Honor", "Gran Premio Saturnino Unzué", "Gran Premio 25 de Mayo"],
+      classes: [
+        { g: "MSW", name: "Premio (Perdedores)", purse: 9000, maiden: !0 },
+        { g: "CLM", name: "Premio (Reclamo)", purse: 6000 },
+        { g: "ALW", name: "Premio (Condicional)", purse: 11000 },
+        { g: "ALW", name: "Handicap", purse: 14000 },
+        { g: "Stakes", name: "Especial", purse: 20000 },
+        { g: "Listed", name: "Clásico (Listado)", purse: 28000 },
+      ],
+      gradedNames: [],
       gradedFmt: (e) => e,
       sires: [],
     },
@@ -9521,8 +9548,14 @@ var M = {
         { c: "Gávea (Rio)", months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], turf: 0.6 },
         { c: "Cidade Jardim (São Paulo)", months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], turf: 0.6 },
       ],
-      classes: [],
-      gradedNames: ["Grande Prêmio Linneo de Paula Machado"],
+      classes: [
+        { g: "MSW", name: "Páreo (Perdedores)", purse: 5000, maiden: !0 },
+        { g: "CLM", name: "Páreo (Claiming)", purse: 4000 },
+        { g: "ALW", name: "Páreo (Handicap)", purse: 7000 },
+        { g: "Stakes", name: "Prova Especial", purse: 11000 },
+        { g: "Listed", name: "Clássico (Listed)", purse: 16000 },
+      ],
+      gradedNames: [],
       gradedFmt: (e) => e,
       sires: [],
     },
@@ -9723,6 +9756,7 @@ var M = {
       [8, 3, "Preis der Diana", "Düsseldorf", "turf", 2200, "3F", 250000],
       [7, 6, "Deutsches Derby", "Hamburg", "turf", 2400, "3", 650000],
       [8, 3, "Grosser Preis von Berlin", "Hoppegarten", "turf", 2400, ""],
+      [7, 27, "Grosser Dallmayr-Preis", "Munich", "turf", 2000, "", 170000],
       [9, 7, "Grosser Preis von Baden", "Baden-Baden", "turf", 2400, "", 280000, !0],
       [9, 28, "Preis von Europa", "Cologne", "turf", 2400, "", 170000, !0],
       [11, 2, "Grosser Preis von Bayern", "Munich", "turf", 2400, "", 170000, !0],
@@ -9733,9 +9767,32 @@ var M = {
       [10, 12, "Premio Vittorio di Capua", "San Siro (Milan)", "turf", 1600, "", 220000, !0],
     ],
     SAF: [
-      [10, 11, "SA Classic", "Turffontein", "turf", 1800, "3", 150000],
-      [11, 8, "SA Derby", "Turffontein", "turf", 2450, "3", 160000],
-      [11, 8, "SA Oaks", "Turffontein", "turf", 2450, "3F", 140000],
+      [3, 7, "SA Classic", "Turffontein", "turf", 1800, "3", 150000],
+      [4, 4, "SA Derby", "Turffontein", "turf", 2450, "3", 160000],
+      [4, 4, "SA Oaks", "Turffontein", "turf", 2450, "3F", 140000],
+      [12, 13, "Cape Guineas", "Kenilworth", "turf", 1600, "3", 110000],
+      [12, 6, "Cape Fillies Guineas", "Kenilworth", "turf", 1600, "3F", 80000],
+      [1, 10, "King's Plate", "Kenilworth", "turf", 1600, "", 120000],
+      [1, 31, "Cape Flying Championship", "Kenilworth", "turf", 1000, "", 70000],
+      [1, 31, "Majorca Stakes", "Kenilworth", "turf", 1600, "F&M", 70000],
+      [2, 28, "Cape Derby", "Kenilworth", "turf", 2000, "3", 80000],
+      [3, 7, "Horse Chestnut Stakes", "Turffontein", "turf", 1600, "", 70000],
+      [3, 7, "SA Fillies Classic", "Turffontein", "turf", 1800, "3F", 70000],
+      [4, 4, "Empress Club Stakes", "Turffontein", "turf", 1600, "F&M", 70000],
+      [4, 25, "Premier's Champions Challenge", "Turffontein", "turf", 2000, "", 220000],
+      [4, 25, "Computaform Sprint", "Turffontein", "turf", 1000, "", 70000],
+      [5, 30, "Golden Horse Sprint", "Scottsville", "turf", 1200, "", 70000],
+      [5, 30, "SA Fillies Sprint", "Scottsville", "turf", 1200, "F&M", 60000],
+      [5, 30, "Gold Medallion", "Scottsville", "turf", 1200, "2", 50000],
+      [5, 30, "Allan Robertson Championship", "Scottsville", "turf", 1200, "2F", 50000],
+      [6, 6, "Daily News 2000", "Greyville", "turf", 2000, "3", 110000],
+      [6, 6, "Woolavington 2000", "Greyville", "turf", 2000, "3F", 70000],
+      [6, 13, "Gold Challenge", "Greyville", "turf", 1600, "", 80000],
+      [7, 5, "Garden Province Stakes", "Greyville", "turf", 1600, "F&M", 70000],
+      [7, 26, "Champions Cup", "Greyville", "turf", 1800, "", 70000],
+      [7, 26, "Mercury Sprint", "Greyville", "turf", 1200, "", 60000],
+      [7, 26, "Premiers Champion Stakes", "Greyville", "turf", 1600, "2", 60000],
+      [7, 26, "Thekwini Stakes", "Greyville", "turf", 1600, "2F", 50000],
       [7, 5, "Durban July", "Greyville", "turf", 2200, "", 330000, !0],
       [1, 31, "Cape Town Met", "Kenilworth", "turf", 2000, "", 220000, !0],
       [11, 29, "Summer Cup", "Turffontein", "turf", 2000, "", 200000],
@@ -9744,13 +9801,40 @@ var M = {
     ARG: [
       [9, 13, "Gran Premio Polla de Potrillos", "Palermo", "dirt", 1600, "3C", 180000],
       [9, 13, "Gran Premio Polla de Potrancas", "Palermo", "dirt", 1600, "3F", 150000],
-      [10, 19, "Gran Premio Selección", "San Isidro", "turf", 2000, "3F", 150000],
+      [10, 19, "Gran Premio Selección", "Palermo", "dirt", 2000, "3F", 150000],
+      [4, 12, "Gran Premio de Honor", "Palermo", "dirt", 2000, "", 90000],
+      [5, 1, "Gran Premio República Argentina", "Palermo", "dirt", 2000, "", 150000],
+      [5, 1, "Gran Premio Criadores", "Palermo", "dirt", 2000, "F&M", 80000],
+      [5, 1, "Gran Premio Ciudad de Buenos Aires", "Palermo", "dirt", 1000, "", 80000],
+      [5, 1, "Gran Premio de las Américas", "Palermo", "dirt", 1600, "", 80000],
+      [5, 1, "Gran Premio Jorge de Atucha", "Palermo", "dirt", 1500, "2F", 70000],
+      [5, 1, "Gran Premio Montevideo", "Palermo", "dirt", 1500, "2C", 70000],
+      [5, 25, "Gran Premio 25 de Mayo", "San Isidro", "turf", 2400, "", 110000],
+      [6, 7, "Gran Premio Gran Criterium", "San Isidro", "turf", 1600, "2C", 70000],
+      [6, 7, "Gran Premio de Potrancas", "San Isidro", "turf", 1600, "2F", 70000],
+      [6, 28, "Gran Premio Estrellas Classic", "Palermo", "dirt", 2000, "", 120000],
+      [6, 28, "Gran Premio Estrellas Distaff", "Palermo", "dirt", 2000, "F&M", 90000],
+      [6, 28, "Gran Premio Estrellas Mile", "Palermo", "dirt", 1600, "", 80000],
+      [6, 28, "Gran Premio Estrellas Sprint", "Palermo", "dirt", 1000, "", 80000],
+      [6, 28, "Gran Premio Estrellas Juvenile", "Palermo", "dirt", 1600, "2C", 80000],
+      [6, 28, "Gran Premio Estrellas Juvenile Fillies", "Palermo", "dirt", 1600, "2F", 80000],
+      [8, 30, "Gran Premio Dos Mil Guineas", "San Isidro", "turf", 1600, "3C", 90000],
+      [8, 30, "Gran Premio Mil Guineas", "San Isidro", "turf", 1600, "3F", 90000],
+      [10, 12, "Gran Premio Suipacha", "San Isidro", "turf", 1000, "", 70000],
+      [11, 1, "Gran Premio Copa de Oro", "San Isidro", "turf", 2400, "", 110000],
+      [11, 8, "Gran Premio Palermo", "Palermo", "turf", 1600, "", 80000],
+      [11, 8, "Gran Premio Maipú", "Palermo", "dirt", 1000, "", 70000],
+      [11, 19, "Gran Premio Dardo Rocha", "La Plata", "dirt", 2400, "", 150000],
+      [12, 20, "Gran Premio Joaquín S. de Anchorena", "San Isidro", "turf", 1600, "", 110000],
+      [12, 20, "Gran Premio Félix de Álzaga Unzué", "San Isidro", "turf", 1000, "", 90000],
+      [12, 20, "Gran Premio Copa de Plata", "San Isidro", "turf", 2000, "F&M", 90000],
       [11, 15, "Gran Premio Nacional", "Palermo", "dirt", 2500, "3", 250000],
       [12, 20, "Gran Premio Carlos Pellegrini", "San Isidro", "turf", 2400, "", 400000, !0],
       [10, 12, "Gran Premio Jockey Club", "San Isidro", "turf", 2000, "3"],
     ],
     BRA: [
       [3, 15, "Grande Prêmio Estado do Rio de Janeiro", "Gávea (Rio)", "turf", 1600, "3C", 1e5],
+      [10, 11, "Grande Prêmio Linneo de Paula Machado", "Gávea (Rio)", "turf", 2000, "3", 90000],
       [4, 12, "Grande Prêmio Francisco Eduardo de Paula Machado", "Gávea (Rio)", "turf", 2000, "3", 110000],
       [5, 10, "Grande Prêmio Cruzeiro do Sul", "Gávea (Rio)", "turf", 2400, "3", 140000],
       [8, 3, "Grande Prêmio Ipiranga", "Cidade Jardim (São Paulo)", "turf", 1600, "3C", 120000],
@@ -9763,6 +9847,8 @@ var M = {
       [9, 28, "Grande Prêmio Derby Paulista", "Cidade Jardim (São Paulo)", "turf", 2400, "3"],
     ],
     GULF: [
+      [1, 24, "Al Maktoum Challenge", "Meydan", "dirt", 1900, "", 1000000],
+      [1, 24, "Jebel Hatta", "Meydan", "turf", 1800, "", 500000],
       [2, 14, "Saudi Cup", "King Abdulaziz", "dirt", 1800, "", 20000000, !0],
       [2, 14, "Neom Turf Cup", "King Abdulaziz", "turf", 2100, ""],
       [3, 28, "Dubai World Cup", "Meydan", "dirt", 2000, "", 12000000, !0],
@@ -18902,6 +18988,14 @@ function Hi(e, a) {
 var pl = (e, a) => Hi(e, a);
 // Every course has its own character. Tags: H stiff uphill finish, T tight turns and a short straight, L long straight,
 // U undulating natural ground, S flat and fast (speed holds), D deep tiring going, G wide galloping track, X downhill run for home.
+// first month of two-year-old racing, and the month ages change (1 = January in the north, 8 = August in the south)
+var nk2yoStart = { USA: 4, GBIRE: 4, FR: 4, JPN: 6, GER: 5, ITA: 5, GULF: 11, AUS: 10, SAF: 11, ARG: 1, BRA: 2 };
+function nk2yo(e, a, n = 0) {
+  let t = nk2yoStart[e];
+  if (!t) return !1;
+  let r = ["AUS", "SAF", "ARG", "BRA"].includes(e) ? 7 : 12, o = (a - t + 12) % 12, i = (r - t + 12) % 12;
+  return o <= i && o >= n;
+}
 var nkNAR = new Set(["Oi", "Kawasaki", "Funabashi", "Urawa", "Morioka", "Mombetsu", "Sonoda", "Nagoya", "Saga", "Kochi", "Kanazawa"]);
 var nkTracks = {
     Kawasaki: "TD", Funabashi: "D", Urawa: "TD", Morioka: "HD", Mombetsu: "LD", Sonoda: "TD", Nagoya: "D", Saga: "TD", Kochi: "TD", Kanazawa: "TD",
@@ -22349,8 +22443,6 @@ var _t = (e) =>
 5|10|Peter Pan Stakes|Belmont|D|1800|3|G3
 5|17|Sir Barton Stakes|Pimlico|D|1700|3|G3
 5|24|Lazaro Barrera Stakes|Santa Anita|D|1400|3|G3
-5|31|Ogden Phipps Trial|Belmont|D|1700|F&M|G3
-6|7|Pennsylvania Derby Trial|Parx|D|1700|3|G3
 6|14|Affirmed Stakes|Santa Anita|D|1700|3|G3
 6|21|Iowa Oaks|Prairie Meadows|D|1700|3F|G3
 6|28|Victory Ride Stakes|Belmont|D|1300|3F|G3
@@ -22372,15 +22464,12 @@ var _t = (e) =>
 10|11|Indiana Oaks|Horseshoe Indianapolis|D|1700|3F|G3
 10|18|Ack Ack Stakes|Churchill|D|1600||G3
 11|1|Bob Hope Stakes|Del Mar|D|1400|2|G3
-11|15|Cigar Mile Prep|Aqueduct|D|1600||G3
 11|22|Remsen Stakes|Aqueduct|D|1800|2|G2
 11|22|Demoiselle Stakes|Aqueduct|D|1800|2F|G2
 11|29|Kentucky Jockey Club Stakes|Churchill|D|1700|2|G2
 11|29|Golden Rod Stakes|Churchill|D|1700|2F|G2
-11|29|Clark Handicap Trial|Churchill|D|1800||G3
 12|6|Los Alamitos Futurity|Los Alamitos|D|1700|2|G2
-12|13|Gulfstream Park Sprint|Gulfstream|D|1200||G3
-12|20|Mr. Prospector Trial|Gulfstream|D|1400||G3`),
+12|13|Gulfstream Park Sprint|Gulfstream|D|1200||G3`),
     GULF: _t(`
 1|9|Al Maktoum Challenge Round 1|Meydan|D|1600||G2
 1|16|Singspiel Stakes|Meydan|T|1800||G3
@@ -22406,6 +22495,9 @@ var _t = (e) =>
 3|28|Godolphin Mile|Meydan|D|1600||G2
 3|28|Dubai Gold Cup|Meydan|T|3200||G2
 3|28|Al Quoz Sprint|Meydan|T|1200||G1X`),
+    BRA: _t(`
+11|15|Grande Prêmio Bento Gonçalves|Cristal (Porto Alegre)|D|2400||G2
+9|7|Grande Prêmio Protetora do Turfe|Cristal (Porto Alegre)|D|2200||G3`),
     GER: _t(`
 4|20|Gerling-Preis|Köln|T|2400||G2
 5|4|Mehl-Mülhens-Rennen|Köln|T|1600|3|G2
@@ -22449,8 +22541,30 @@ var _t = (e) =>
 7|12|Gold Cup Trial|Greyville|T|2400||G3
 9|13|Gauteng Guineas|Turffontein|T|1600|3|G2
 9|13|Gauteng Fillies Guineas|Turffontein|T|1600|3F|G2
-10|11|SA Fillies Classic|Turffontein|T|1800|3F|G2
-10|11|Victory Moon Stakes|Turffontein|T|1600|3|G3`),
+10|11|Victory Moon Stakes|Turffontein|T|1600|3|G3
+10|3|Joburg Spring Challenge|Turffontein|T|1450||G2
+11|1|Charity Mile|Turffontein|T|1600||G2
+11|14|Cape Merchants|Kenilworth|T|1200||G2
+11|14|Concord Cup|Kenilworth|T|1600||G2
+11|28|Dingaans|Turffontein|T|1600|3|G2
+12|20|Premier Trophy|Kenilworth|T|1800||G2
+1|10|Sceptre Stakes|Kenilworth|T|1200|F&M|G2
+1|17|Peninsula Handicap|Kenilworth|T|1800||G2
+2|14|Diadem Stakes|Kenilworth|T|1200||G2
+4|4|Senor Santa Stakes|Turffontein|T|1200||G2
+4|4|Colorado King Stakes|Turffontein|T|2000||G2
+4|25|South African Nursery|Turffontein|T|1200|2|G2
+4|25|South African Fillies Nursery|Turffontein|T|1200|2F|G2
+4|4|Gerald Rosenberg Stakes|Turffontein|T|2000|F&M|G2
+4|25|Camellia Stakes|Turffontein|T|1200|F&M|G2
+5|2|KZN Guineas|Greyville|T|1600|3|G2
+5|2|KZN Fillies Guineas|Greyville|T|1600|3F|G2
+6|13|Tibouchina Stakes|Greyville|T|1400|F&M|G2
+6|6|Post Merchants|Greyville|T|1200||G2
+7|5|Durban Golden Horseshoe|Greyville|T|1400|2|G2
+12|6|Southern Cross Stakes|Kenilworth|T|1000|F&M|G2
+12|6|Ipi Tombe Challenge|Turffontein|T|1600|F&M|G2
+12|6|Merchants|Turffontein|T|1200||G2`),
   };
 var E$ = new Set(["GBIRE", "FR", "HK", "AUS", "GULF"]),
   D$ = { GBIRE: "Official rating", FR: "Valeur handicap", HK: "HKJC rating", AUS: "Benchmark rating", GULF: "Official rating" },
@@ -22496,7 +22610,7 @@ function H$(e, a) {
   if (a.circuit !== "JPN") return !0;
   let n = e.record.filter((r) => r.pos === 1).length + (e.bgWins || 0),
     t = a.name.match(/^(\d) Win Class/);
-  if (t) return n === +t[1];
+  if (t) return n === +t[1] || n === +t[1] - 1;
   if (a.name === "Open Class") return n >= 4 || e.record.some((r) => r.pos === 1 && /G[123]|Listed/.test(r.grade));
   return !0;
 }
@@ -22985,9 +23099,10 @@ function sD(e, a, n, t) {
     let c = r.tracks.filter((u) => u.months.includes(l)).slice(0, 2);
     for (let u of c)
       for (let m of r.classes) {
-        if (m.a === 2 && l < 6) continue;
+        if (m.a === 2 && !nk2yo(e, l)) continue;
+        if (e === "JPN" && m.name === "Maiden Race" && l >= 10 && !nk2yo(e, l)) continue;
         if (m.g === "Listed" && n.chance(0.6)) continue;
-        let h = m.a === 2 || (l >= 6 && m.maiden && n.chance(0.4)) || (l >= 7 && !m.maiden && m.g !== "Listed" && n.chance(0.3)) || (m.g === "Listed" && l >= 8 && n.chance(0.4)),
+        let h = m.a === 2 || (nk2yo(e, l) && m.maiden && n.chance(e === "JPN" && l >= 10 ? 1 : 0.4)) || (nk2yo(e, l, 1) && !m.maiden && m.g !== "Listed" && n.chance(0.3)) || (m.g === "Listed" && nk2yo(e, l, 2) && n.chance(0.4)),
           y = h ? 2 : n.chance(0.5) ? 3 : null,
           f = u.turf >= 1 || n.chance(u.turf);
         o.push({
@@ -23038,8 +23153,10 @@ function uD(e, a, n) {
       let c = be(e, l).m,
         u = s ? ((c + 5) % 12) + 1 : c;
       if (i?.season && !i.season.includes(c)) continue;
-      let m = u >= 6,
-        h = !m && u <= 3 && (o === "JPN" || o === "FR" || o === "USA");
+      let nkSince = nk2yoStart[o] ? (c - nk2yoStart[o] + 12) % 12 : 0,
+        m = V$.has(o) ? c >= 11 || c <= 3 : nk2yo(o, c),
+        h = !m && c <= 3 && (o === "JPN" || o === "FR" || o === "USA");
+      u = m ? (nkSince >= 3 ? 9 : nkSince >= 2 ? 8 : 6) : u;
       if (!m && !h) continue;
       let y =
           o === "USA"
@@ -27658,7 +27775,7 @@ function nkWhyNot(e, a, n) {
   if (n.restrict && a.sb !== n.restrict) return `The ${i} is restricted to ${n.restrict}-breds.`;
   if (n.jumps && !a.jumper) return `${a.name} has not been schooled over jumps.`;
   if (n.jumps) return `${a.name} is too young for a jumps race.`;
-  if (n.circuit === "JPN") { let s = n.name.match(/^(\d) Win Class/); if (s && r !== +s[1]) return `The ${n.name} is for horses with exactly ${s[1]} win${s[1] === "1" ? "" : "s"}. ${a.name} has ${r}.`; if (n.name === "Open Class" && !H$(a, n)) return `The Open Class is for horses with four wins or a Listed or Group win. ${a.name} has ${r}.`; }
+  if (n.circuit === "JPN") { let s = n.name.match(/^(\d) Win Class/); if (s && r !== +s[1] && r !== +s[1] - 1) return `The ${n.name} is for horses with ${+s[1] - 1} or ${s[1]} wins. ${a.name} has ${r}.`; if (n.name === "Open Class" && !H$(a, n)) return `The Open Class is for horses with four wins or a Listed or Group win. ${a.name} has ${r}.`; }
   if (n.newcomer && (a.record.length > 0 || (a.bgStarts || 0) > 0)) return `This race is for horses that have never run. ${a.name} has.`;
   if (n.maiden && r > 0) return `This race is for horses that have never won. ${a.name} has.`;
   if (!n.maiden && n.grade === "ALW" && r > 3) return `${a.name} has won too many races for an allowance.`;
@@ -32756,7 +32873,7 @@ function k6({ onStart: e }) {
     className: "title",
     children: [
       d("h1", { children: "\uD83C\uDFC7 Racing Dynasty" }),
-      p("p", { className: "muted", children: ["v0.8 · build ", "02Jan-nk15"] }),
+      p("p", { className: "muted", children: ["v0.8 · build ", "02Jan-nk16"] }),
       Array.from({ length: B0 }, (c, u) => u + 1).map((c) => {
         let u = _l(c);
         return p(
@@ -41899,7 +42016,7 @@ m5().finally(() => {
   Gy(document.getElementById("root")).render(d(V1, {}));
 });
 
-globalThis.__nk = { Hi, Qf, nkAgentPlace, nkStewards, nkGearEdge, nkGearType, Bo, H, M1, nkMemo, nkMemoRace, nkRollAdd, nkRollOf, nkReign, nkReignEnd, nkReignYear, nkCallback, nkLinesYear, nkGoalOptions, nkGoalsJudge, nkYearEnd, O1, nkRepInit };
+globalThis.__nk = { sD, uD, M, nk2yo, Hi, Qf, nkAgentPlace, nkStewards, nkGearEdge, nkGearType, Bo, H, M1, nkMemo, nkMemoRace, nkRollAdd, nkRollOf, nkReign, nkReignEnd, nkReignYear, nkCallback, nkLinesYear, nkGoalOptions, nkGoalsJudge, nkYearEnd, O1, nkRepInit };
 
 // real pedigrees added for well-known stallions (sire, dam)
 var nkPedAdd = {"Bayside Boy": ["New Bay", "Alava"], "Good Magic": ["Curlin", "Glinda the Good"], "Practical Joke": ["Into Mischief", "Halo Humor"], "Too Darn Hot": ["Dubawi", "Dar Re Mi"], "Study Of Man": ["Deep Impact", "Second Happiness"], "Baaeed": ["Sea The Stars", "Aghareed"], "Blue Point": ["Shamardal", "Scarlett Rose"], "Churchill": ["Galileo", "Meow"], "No Nay Never": ["Scat Daddy", "Cat's Eye Witness"], "Saxon Warrior": ["Deep Impact", "Maybe"], "St Mark's Basilica": ["Siyouni", "Cabaret"], "Starspangledbanner": ["Choisir", "Gold Anthem"], "Ten Sovereigns": ["No Nay Never", "Seeking Solace"], "Persian King": ["Kingman", "Pretty Please"], "Almanzor": ["Wootton Bassett", "Darkova"], "Ace Impact": ["Cracksman", "Absolutly Me"], "Vadeni": ["Churchill", "Vaderana"], "Rey de Oro": ["King Kamehameha", "La Dorada"], "Satono Diamond": ["Deep Impact", "Malpensa"], "Efforia": ["Epiphaneia", "Katies Heart"], "Capitalist": ["Written Tycoon", "Kitalpha"], "Extreme Choice": ["Not A Single Doubt", "Extremely"], "I Am Invincible": ["Invincible Spirit", "Cannarelle"], "Pierro": ["Lonhro", "Miss Right Note"], "Russian Revolution": ["Snitzel", "Ballet d'Amour"], "Written Tycoon": ["Iglesia", "Party Miss"], "Bolt d'Oro": ["Medaglia d'Oro", "Globe Trot"], "Charlatan": ["Speightstown", "Authenticity"], "Corniche": ["Quality Road", "Wasted Tears"], "Cyberknife": ["Gun Runner", "Awesome Flower"], "Elite Power": ["Curlin", "Broadway's Alibi"], "Instilled Regard": ["Arch", "Enhancing"], "Jack Christopher": ["Munnings", "Rushin No Blushin"], "Jackie's Warrior": ["Maclean's Music", "Unicorn Girl"], "Liam's Map": ["Unbridled's Song", "Miss Macy Sue"], "Maclean's Music": ["Distorted Humor", "Forest Music"], "Mage": ["Good Magic", "Puca"], "Mandaloun": ["Into Mischief", "Brooch"], "McKinzie": ["Street Sense", "Runway Model"], "Mitole": ["Eskendereya", "Indian Miss"], "Mo Donegal": ["Uncle Mo", "Callingmissbrown"], "National Treasure": ["Quality Road", "Treasure"], "Olympiad": ["Speightstown", "Tokyo Time"], "Omaha Beach": ["War Front", "Charming"], "Sierra Leone": ["Gun Runner", "Heavenly Love"], "Street Sense": ["Street Cry", "Bedazzle"], "Taiba": ["Gun Runner", "Needmore Flattery"], "Twirling Candy": ["Candy Ride", "House of Danzing"], "Union Rags": ["Dixie Union", "Tempo"], "Volatile": ["Violence", "Melody Lady"], "Zandon": ["Upstart", "Memories Prevail"], "Acclamation": ["Royal Applause", "Princess Athena"], "Showcasing": ["Oasis Dream", "Arabesque"], "Sea The Moon": ["Sea The Stars", "Sanwa"], "Pinatubo": ["Shamardal", "Lava Flow"], "Perfect Power": ["Ardad", "Sagely"], "Palace Pier": ["Kingman", "Beach Frolic"], "Mostahdaf": ["Frankel", "Handassa"], "Mohaather": ["Showcasing", "Roodeye"], "Havana Grey": ["Havana Gold", "Blanc de Chine"], "Golden Horn": ["Cape Cross", "Fleche d'Or"], "Chaldean": ["Frankel", "Suelita"], "Ardad": ["Kodiac", "Good Clodora"], "Australia": ["Galileo", "Ouija Board"], "Blackbeard": ["No Nay Never", "Muirin"], "Calyx": ["Kingman", "Helleborine"], "Cotai Glory": ["Exceed And Excel", "Continua"], "Dawn Approach": ["New Approach", "Hymn of the Dawn"], "Earthlight": ["Shamardal", "Winters Moon"], "Ghaiyyath": ["Dubawi", "Nightime"], "Gleneagles": ["Galileo", "You'resothrilling"], "Hurricane Lane": ["Frankel", "Gale Force"], "Kodiac": ["Danehill", "Rafha"], "Little Big Bear": ["No Nay Never", "Adventure Seeker"], "Magna Grecia": ["Invincible Spirit", "Cabaret"], "Mehmas": ["Acclamation", "Lucina"], "Native Trail": ["Oasis Dream", "Needleleaf"], "New Bay": ["Dubawi", "Cinnamon Bay"], "Paddington": ["Siyouni", "Modern Eagle"], "Phoenix of Spain": ["Lope de Vega", "Lucky Clio"], "Sioux Nation": ["Scat Daddy", "Dream the Blues"], "Sottsass": ["Siyouni", "Starlet's Sister"], "Teofilo": ["Galileo", "Speirbhean"], "Waldgeist": ["Galileo", "Waldlerche"], "Goken": ["Kendargent", "Gooseley Chope"], "Hello Youmzain": ["Kodiac", "Spasha"], "Intello": ["Galileo", "Impressionnante"], "Kendargent": ["Kendor", "Pax Bella"], "Muhaarar": ["Oasis Dream", "Tahrir"], "Postponed": ["Dubawi", "Ever Rigg"], "Recoletos": ["Whipper", "Highphar"], "Victor Ludorum": ["Shamardal", "Antiquities"], "Wooded": ["Wootton Bassett", "Frida La Blonde"], "Zarak": ["Dubawi", "Zarkava"], "Big Rock": ["Rock of Gibraltar", "Hardiyna"], "Sealiway": ["Galiway", "Kensea"], "Al Wukair": ["Dream Ahead", "Macheera"], "Brametot": ["Rajsaman", "Morning Light"], "Le Havre": ["Noverre", "Marie Rheinberg"], "Suave Richard": ["Heart's Cry", "Pirramimma"], "Drefong": ["Gio Ponti", "Eltimaas"], "Henny Hughes": ["Hennessy", "Meadow Flyer"], "Mind Your Biscuits": ["Posse", "Jazzmane"], "Saturnalia": ["Lord Kanaloa", "Cesario"], "Leontes": ["King Kamehameha", "Cesario"], "Satono Crown": ["Marju", "Jioconda"], "Mikki Isle": ["Deep Impact", "Star Isle"], "Kinshasa no Kiseki": ["Fuji Kiseki", "Keltshaan"], "Copano Rickey": ["Gold Allure", "Copano Nikita"], "Sinister Minister": ["Old Trieste", "Sweet Minister"], "Mozu Ascot": ["Frankel", "India"], "Fiero": ["Deep Impact", "Ruby"], "Big Arthur": ["Sakura Bakushin O", "Siyabona"], "Danon Premium": ["Deep Impact", "Indiana Gal"], "Fierement": ["Deep Impact", "Lune d'Or"], "World Premiere": ["Deep Impact", "Mandela"], "Shahryar": ["Deep Impact", "Dubai Majesty"], "Titleholder": ["Duramente", "Mowen"], "Geoglyph": ["Drefong", "Aromatico"], "Jack d'Or": ["Maurice", "Ravioli"], "Panthalassa": ["Lord Kanaloa", "Miss Pemberley"], "Just a Way": ["Heart's Cry", "Sibyl"], "Bricks and Mortar": ["Giant's Causeway", "Beyond the Waves"], "Nadal": ["Blame", "Ascending Angel"], "Cafe Pharoah": ["American Pharoah", "Mary's Follies"], "Chrysoberyl": ["Gold Allure", "Chrysoprase"], "Ushba Tesoro": ["Orfevre", "Millefeui Attach"], "Danon Smash": ["Lord Kanaloa", "Spinning Wildcat"], "Admire Mars": ["Daiwa Major", "Via Medici"], "Stay Foolish": ["Stay Gold", "Kauai Lane"], "Logotype": ["Lohengrin", "Stereotype"], "Rulership": ["King Kamehameha", "Air Groove"], "Lemon Pop": ["Lemon Drop Kid", "Unreachable"], "Pyro": ["Pulpit", "Wild Vision"], "Adayar": ["Frankel", "Anna Salai"], "Gold Ship": ["Stay Gold", "Point Flag"], "Anamoe": ["Street Boss", "Anamato"], "Bivouac": ["Exceed And Excel", "Dazzler"], "Brazen Beau": ["I Am Invincible", "Sansadee"], "Broadsiding": ["Too Darn Hot", "Speedway"], "Castelvecchio": ["Dundeel", "St Therese"], "City Of Troy": ["Justify", "Together Forever"], "Dubious": ["Not A Single Doubt", "Suspicieuse"], "Dundeel": ["High Chaparral", "Stareel"], "Farnan": ["Not A Single Doubt", "Tallow"], "Hanseatic": ["Street Boss", "Itameri"], "Home Affairs": ["I Am Invincible", "Miss Interiors"], "Kermadec": ["Teofilo", "Hy Fuji"], "Ole Kirk": ["Written Tycoon", "Naturale"], "Pierata": ["Pierro", "November Flight"], "Pride Of Dubai": ["Street Cry", "Al Anood"], "Shamus Award": ["Snitzel", "Sunset Express"], "Shinzo": ["Snitzel", "Samaready"], "Sizzling": ["Snitzel", "Admirelle"], "So You Think": ["High Chaparral", "Triassic"], "Spirit of Boom": ["Sequalo", "Temple Spirit"], "Stay Inside": ["Extreme Choice", "Nothin' Leica Storm"], "Street Boss": ["Street Cry", "Blushing Ogygian"], "Switzerland": ["Snitzel", "Ms Bad Behavior"], "Tagaloa": ["Lord Kanaloa", "Vasilissa"], "Trapeze Artist": ["Snitzel", "Treppes"], "Wandjina": ["Snitzel", "La Bamba"], "Wild Ruler": ["Snitzel", "Gypsy Robin"], "Frosted": ["Tapit", "Fast Cookie"], "Blame": ["Arch", "Liable"], "Audible": ["Into Mischief", "Blue Devil Bel"], "Maxfield": ["Street Sense", "Velvety"], "Cairo Prince": ["Pioneerof the Nile", "Holy Bubbette"], "Goldencents": ["Into Mischief", "Golden Works"], "Oscar Performance": ["Kitten's Joy", "Devine Actress"], "Girvin": ["Tale of Ekati", "Catch the Moon"], "Country House": ["Lookin At Lucky", "Quake Lake"], "Rombauer": ["Twirling Candy", "Cashmere"], "Early Voting": ["Gun Runner", "Amour d'Ete"], "Mystik Dan": ["Goldencents", "Ma'am"], "Seize the Grey": ["Arrogate", "Smart Shopping"], "Dornoch": ["Good Magic", "Puca"], "Golden Pal": ["Uncle Mo", "Lady Shipman"], "Tacitus": ["Tapit", "Close Hatches"], "Sir Winston": ["Awesome Again", "La Gran Bailadora"], "Lexitonian": ["Speightstown", "Riviera Romper"], "Arabian Knight": ["Uncle Mo", "Borealis Night"], "Angel of Empire": ["Classic Empire", "Armony's Angel"], "Tapit Trice": ["Tapit", "Danzatrice"], "Country Grammer": ["Tonalist", "Arabian Song"], "Charge It": ["Tapit", "I'll Take Charge"], "Dialed In": ["Mineshaft", "Miss Doolittle"], "Oxbow": ["Awesome Again", "Tizamazing"], "Midshipman": ["Unbridled's Song", "Fleet Lady"], "Take Charge Indy": ["A.P. Indy", "Take Charge Lady"], "Tale of Ekati": ["Tale of the Cat", "Silence Beauty"], "Temple City": ["Dynaformer", "Curriculum"], "Karakontie": ["Bernstein", "Sun Is Up"], "Kantharos": ["Lion Heart", "Contessa Halo"], "Known Agenda": ["Curlin", "Byrama"], "Greatest Honour": ["Tapit", "Tiffany's Honour"], "Mystic Guide": ["Ghostzapper", "Music Note"], "Promises Fulfilled": ["Shackleford", "Marquee Delivery"], "Raging Bull": ["Dark Angel", "Rosa Bonheur"], "Rock Your World": ["Candy Ride", "Charm the Maker"], "Senor Buscador": ["Mineshaft", "Rose's Desert"], "Happy Saver": ["Super Saver", "Happy Week"], "Highly Motivated": ["Into Mischief", "Strong Incentive"], "Independence Hall": ["Constitution", "Kalahari Cat"], "Instagrand": ["Into Mischief", "Assets of War"], "Gunite": ["Gun Runner", "Simple Surprise"], "Honor A. P.": ["Honor Code", "Hollywood Story"], "Army Mule": ["Friesan Fire", "Crafty Toast"], "Bravazo": ["Awesome Again", "Tiz o' Gold"], "Basin": ["Liam's Map", "Appenzell"], "By My Standards": ["Goldencents", "A Jealous Woman"], "Complexity": ["Maclean's Music", "Goldfield"], "Mo Town": ["Uncle Mo", "Grazie Mille"], "Maximus Mischief": ["Into Mischief", "Reina Maria"], "Silver State": ["Hard Spun", "Supreme"], "Speaker's Corner": ["Street Sense", "Tyburn Brook"], "Aloha West": ["Hard Spun", "Island Bound"], "Muth": ["Good Magic", "Hoppa"], "Locked": ["Gun Runner", "Luna Rosa"], "Mindframe": ["Constitution", "Walk of Stars"], "Carl Spackler": ["Lope de Vega", "Zindaya"], "Casa Creed": ["Jimmy Creed", "Achalaya"], "Jimmy Creed": ["Distorted Humor", "Hookedonthefeelin"], "Cogburn": ["Not This Time", "In a Jif"], "Dr. Schivel": ["Violence", "Lil Nugget"], "Drain the Clock": ["Maclean's Music", "Manki"], "Pappacap": ["Gun Runner", "Pappascat"], "Pinehurst": ["Twirling Candy", "Giant Win"], "Newgate": ["Into Mischief", "Majesty"], "Citizen Bull": ["Into Mischief", "No Joke"], "Chancer McPatrick": ["McKinzie", "Bernadreamy"], "Domestic Product": ["Practical Joke", "Goods and Services"], "First Mission": ["Street Sense", "Elude"], "Annapolis": ["War Front", "My Miss Sophia"], "Arabian Lion": ["Justify", "Unbound"], "Blazing Sevens": ["Good Magic", "Trophy Girl"], "Proxy": ["Tapit", "Panty Raid"], "Scalding": ["Nyquist", "Hot Water"], "Straight No Chaser": ["Speightster", "Margarita Friday"], "Idol": ["Curlin", "Marion Ravenwood"], "Modernist": ["Uncle Mo", "Symbolic Gesture"], "Nashville": ["Speightstown", "Veronique"]};
