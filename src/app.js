@@ -9614,6 +9614,16 @@ var M = {
       [10, 26, "Prix Royal-Oak", "ParisLongchamp", "turf", 3100, ""],
     ],
     JPN: [
+      [4, 3, "Kawasaki Kinen", "Kawasaki", "dirt", 2100, "", 700000],
+      [5, 5, "Kashiwa Kinen", "Funabashi", "dirt", 1600, "", 550000],
+      [6, 19, "Sakitama Hai", "Urawa", "dirt", 1400, "", 550000],
+      [6, 25, "Teio Sho", "Oi", "dirt", 2000, "", 700000],
+      [10, 13, "Mile Championship Nambu Hai", "Morioka", "dirt", 1600, "", 500000],
+      [11, 3, "JBC Classic", "Oi", "dirt", 2000, "", 700000],
+      [11, 3, "JBC Sprint", "Oi", "dirt", 1200, "", 550000],
+      [11, 3, "JBC Ladies' Classic", "Oi", "dirt", 1800, "F&M", 550000],
+      [12, 11, "Zen-Nippon Nisai Yushun", "Kawasaki", "dirt", 1600, "2", 300000],
+      [12, 29, "Tokyo Daishoten", "Oi", "dirt", 2000, "", 800000, !0],
       [4, 23, "Haneda Hai", "Oi", "dirt", 1800, "3", 400000],
       [6, 4, "Tokyo Derby", "Oi", "dirt", 2000, "3", 700000],
       [10, 1, "Japan Dirt Classic", "Oi", "dirt", 2000, "3", 500000],
@@ -18892,7 +18902,9 @@ function Hi(e, a) {
 var pl = (e, a) => Hi(e, a);
 // Every course has its own character. Tags: H stiff uphill finish, T tight turns and a short straight, L long straight,
 // U undulating natural ground, S flat and fast (speed holds), D deep tiring going, G wide galloping track, X downhill run for home.
+var nkNAR = new Set(["Oi", "Kawasaki", "Funabashi", "Urawa", "Morioka", "Mombetsu", "Sonoda", "Nagoya", "Saga", "Kochi", "Kanazawa"]);
 var nkTracks = {
+    Kawasaki: "TD", Funabashi: "D", Urawa: "TD", Morioka: "HD", Mombetsu: "LD", Sonoda: "TD", Nagoya: "D", Saga: "TD", Kochi: "TD", Kanazawa: "TD",
     "Santa Anita": "S", "Churchill Downs": "SL", "Belmont Park": "GD", Saratoga: "S", "Del Mar": "T", "Gulfstream Park": "TS", Keeneland: "S", Aqueduct: "D", "Laurel Park": "GL",
     Pimlico: "T", "Fair Grounds": "L", "Oaklawn Park": "T", "Lone Star Park": "S", "Kentucky Downs": "UH", Woodbine: "GL", "Monmouth Park": "S", Parx: "D", "Tampa Bay Downs": "D", "Los Alamitos": "L",
     Ascot: "H", Curragh: "HG", Leopardstown: "G", Newmarket: "UG", York: "GL", Goodwood: "UT", Epsom: "UX", Cheltenham: "HU", Haydock: "G", Doncaster: "GL", Sandown: "H", Newbury: "G",
@@ -22094,6 +22106,34 @@ var _t = (e) =>
 11|1|Prix Perth|Saint-Cloud|T|1600||G3
 11|11|Prix Belle de Nuit|Saint-Cloud|T|2800|F&M|G3`),
     JPN: _t(`
+2|8|Saga Kinen|Saga|D|2000||G3
+2|12|Queen Sho|Funabashi|D|1800|F&M|G3
+3|5|Diolite Kinen|Funabashi|D|2400||G2
+3|18|Kurofune Sho|Kochi|D|1400||G3
+4|4|Hyogo Jo-o Hai|Sonoda|D|1870|F&M|G3
+4|16|Tokyo Sprint|Oi|D|1200||G3
+5|1|Kakitsubata Kinen|Nagoya|D|1500||G3
+5|2|Hyogo Championship|Sonoda|D|1400|3|G2
+5|6|Nagoya Grand Prix|Nagoya|D|2100||G2
+5|8|Empress Hai|Kawasaki|D|2100|F&M|G2
+6|12|Kanto Oaks|Kawasaki|D|2100|3F|G2
+7|3|Sparking Lady Cup|Kawasaki|D|1600|F&M|G3
+7|15|Mercury Cup|Morioka|D|2000||G3
+8|12|Cluster Cup|Morioka|D|1200||G3
+8|14|Breeders' Gold Cup|Mombetsu|D|2000|F&M|G3
+8|15|Hokkaido Sprint Cup|Mombetsu|D|1200|3|G3
+8|28|Summer Champion|Saga|D|1400||G3
+9|18|Teletama Hai Oval Sprint|Urawa|D|1400||G3
+9|24|Nippon TV Hai|Funabashi|D|1800||G2
+9|30|Hakusan Daishoten|Kanazawa|D|2100||G3
+10|2|Tokyo Hai|Oi|D|1200||G2
+10|2|Lady's Prelude|Oi|D|1800|F&M|G2
+10|30|Edelweiss Sho|Mombetsu|D|1200|2F|G3
+11|3|JBC Nisai Yushun|Mombetsu|D|1800|2|G3
+11|20|Urawa Kinen|Urawa|D|2000||G2
+11|27|Hyogo Junior Grand Prix|Sonoda|D|1400|2|G2
+12|19|Nagoya Daishoten|Nagoya|D|2000||G3
+12|25|Hyogo Gold Trophy|Sonoda|D|1400||G3
 1|5|Nakayama Kimpai|Nakayama|T|2000||G3
 1|5|Kyoto Kimpai|Kyoto|T|1600||G3
 1|12|Fairy Stakes|Nakayama|T|1600|3F|G3
@@ -22883,7 +22923,7 @@ function yb(e) {
 function X$(e, a, n) {
   return (ub[e] || []).map(([t, r, o, i, s, l, c, u]) => {
     let m = Pu(t, r);
-    return { id: `${a}-${e}-x-${o}`, week: m, date: be(a, m).label, name: o, grade: u, course: i, dist: l, surface: s, ...yb(c), purse: Math.round(n * (u === "G2" ? 0.4 : 0.25)), maxField: 14, circuit: e };
+    return { id: `${a}-${e}-x-${o}`, week: m, date: be(a, m).label, name: o, grade: u, course: i, dist: l, surface: s, ...yb(c), purse: Math.round(n * (u === "G2" ? 0.4 : 0.25) * (nkNAR.has(i) ? 0.5 : 1)), maxField: nkNAR.has(i) ? 12 : 14, circuit: e };
   });
 }
 function sD(e, a, n, t) {
@@ -22945,6 +22985,7 @@ function sD(e, a, n, t) {
     let c = r.tracks.filter((u) => u.months.includes(l)).slice(0, 2);
     for (let u of c)
       for (let m of r.classes) {
+        if (m.a === 2 && l < 6) continue;
         if (m.g === "Listed" && n.chance(0.6)) continue;
         let h = m.a === 2 || (l >= 6 && m.maiden && n.chance(0.4)) || (l >= 7 && !m.maiden && m.g !== "Listed" && n.chance(0.3)) || (m.g === "Listed" && l >= 8 && n.chance(0.4)),
           y = h ? 2 : n.chance(0.5) ? 3 : null,
@@ -22964,6 +23005,7 @@ function sD(e, a, n, t) {
           purse: Math.round(m.purse * ($r[e]?.purseMult ?? 1)),
           maxField: 14,
           maiden: !!m.maiden,
+          newcomer: m.a === 2 && /Newcomer/.test(m.name) ? !0 : void 0,
           circuit: e,
         });
       }
@@ -23962,13 +24004,19 @@ function ON(e, a, n, t, r) {
           .filter((f) => !f.sold && f.horse && (u !== "mare" || /Filly|Mare/.test(f.horse.sex)))
           .map((f) => ({ L: f, read: f.horse.h.talent + a.gauss(0, 0.9 * (1.1 - o)) + (u === "mare" ? (f.horse.record?.some((g) => g.pos === 1 && /G/.test(g.grade)) ? 0.6 : 0) : 0) }))
           .sort((f, g) => g.read / Math.log10(f.L.reserve + 10) - f.read / Math.log10(g.L.reserve + 10))
-          .filter((f) => f.read > 0.2),
+          .filter((f) => f.read > (e.week >= 44 ? 0.2 : 0.8)),
         h = [],
-        y = 0;
+        y = 0,
+        nkLate = e.week >= 44,
+        nkSp0 = c.spent,
+        nkB0 = c.bought;
       for (let f of m) {
         let g = c.mode === "count" ? c.count - c.bought : 99,
           v = c.mode === "budget" ? c.budget - c.spent : 1 / 0;
         if (g <= 0 || v < 20000) break;
+        let nkFr = nkLate ? 1 : R((e.week + 8) / 44, 0.2, 1);
+        if (!nkLate && ((c.mode === "budget" && (c.spent - nkSp0 >= c.budget * 0.35 || c.spent >= c.budget * nkFr)) || (c.mode === "count" && (c.bought - nkB0 >= Math.max(1, Math.ceil(c.count * 0.35)) || c.bought >= Math.max(1, Math.ceil(c.count * nkFr)))))) break;
+        if (c.mode === "budget") v = Math.min(v, nkLate ? v : Math.max(0, Math.min(c.budget * 0.35 - (c.spent - nkSp0), c.budget * nkFr - c.spent)), c.budget * 0.5);
         let S = Math.min(v, Math.round((f.L.reserve * R(1.05 + f.read * 0.25, 0.9, 2.2)) / 5000) * 5000, e.funds - 1e6);
         if (S < f.L.reserve * 0.7) continue;
         let b = e.funds,
@@ -24860,8 +24908,9 @@ function _N(e, a, n, t) {
   }
   let i = JN[a.race.grade] ?? 1,
     s = r.press || (r.press = { trust: 50, promises: [], log: [], last: {} });
+  let nkQ = nkOutsider(a, t);
   if (t.pos === 1) {
-    (Nt(e, 2 + i * 0.4),
+    (Nt(e, Math.round((2 + i * 0.4) * (1 + 2 * nkQ))),
       (s.trust = R(s.trust + 3, 0, 100)),
       d0(
         e,
@@ -24874,8 +24923,13 @@ function _N(e, a, n, t) {
     s.trust = R(s.trust - 1, 0, 100);
     return;
   }
-  let l = Math.round(3 + i * 1.5);
-  (Nt(e, -l), (s.trust = R(s.trust - 8, 0, 100)), tn(n, -8), K(e, n.trainer, "player", -3), (bn(e).notoriety = Math.min(1000, (bn(e).notoriety || 0) + 3)));
+  let l = Math.max(1, Math.min(12, Math.round((3 + i * 1.5) * (1 - 0.85 * nkQ))));
+  if (nkQ >= 0.6) {
+    (Nt(e, -l), (s.trust = R(s.trust - 2, 0, 100)));
+    d0(e, "\uD83D\uDDDE️ Nobody believed it anyway", `\uD83D\uDDDE️ You talked up ${n.name} before the ${a.race.name}. ${n.name} was one of the outsiders and ran like one. The press shrug: nobody took it seriously. Fame −${l}.`);
+    return;
+  }
+  (Nt(e, -l), (s.trust = R(s.trust - Math.round(8 * (1 - 0.6 * nkQ)), 0, 100)), tn(n, -8), K(e, n.trainer, "player", -3), (bn(e).notoriety = Math.min(1000, (bn(e).notoriety || 0) + 3)));
   for (let c of Object.values(e.staff || {})) if (c) c.morale = R((c.morale ?? 60) - 3, 0, 100);
   d0(
     e,
@@ -26234,7 +26288,7 @@ function HD(e, a, n, t, r) {
     s = Xu(e, a.horseId),
     l = (Sa(e).entities || []).find((u) => u.kind === "club");
   if (n === "kept") {
-    let u = Math.round(i * (a.bold ? 6 : 3) * (a.kind === "crown" || a.kind === "tiara" ? 3 : 1));
+    let u = Math.round(i * (a.bold ? 6 : 3) * (a.kind === "crown" || a.kind === "tiara" ? 3 : 1) * (1 + (a.target && a.horseId ? nkOutsiderFor(e, a.horseId, a.target) : 0)));
     if ((Sn(e, u), (o.trust = R(o.trust + (a.bold ? 6 : 3), 0, 100)), Fo(e, Math.ceil(i / 2)), a.kind === "club" && l)) l.rep = R((l.rep ?? 30) + i * 2, 0, 100);
     if (a.kind === "retire" && s) {
       let m = Object.values(Sa(e).stallions || {}).find((h) => h.horseId === s.id);
@@ -26259,7 +26313,7 @@ function HD(e, a, n, t, r) {
     ((o.trust = R(o.trust - 1, 0, 100)), r(e, "\uD83E\uDEC2", `${a.text}: injury put paid to it. Nobody holds it against you.`));
     return;
   }
-  let c = Math.round(i * (a.bold ? 5 : 3));
+  let c = Math.max(1, Math.round(i * (a.bold ? 5 : 3) * (1 - 0.7 * (a.target && a.horseId ? nkOutsiderFor(e, a.horseId, a.target) : 0))));
   if ((Sn(e, -c), (o.trust = R(o.trust - (a.bold ? 10 : 5), 0, 100)), Fo(e, -Math.ceil(i / 2)), a.bold)) Jb(e, i * 2);
   if (a.kind === "club" && l) {
     l.rep = R((l.rep ?? 30) - i * 3, 0, 100);
@@ -27591,6 +27645,34 @@ function nkClassRace(e, a) {
     }
   } catch (n) {}
 }
+// why a horse cannot be entered, in words
+function nkWhyNot(e, a, n) {
+  let t = te(a, e.year, n.week), r = a.record.filter((i) => i.pos === 1).length + (a.bgWins || 0), o = /Filly|Mare/.test(a.sex) ? "She" : "He", i = nkRace(n.name);
+  if (a.retired || a.dead) return `${a.name} is no longer racing.`;
+  if (a.injury) return `${a.name} is injured and cannot be entered until ${o.toLowerCase()} is sound.`;
+  if (t < 2) return `${a.name} is too young to race.`;
+  if (n.age != null && n.ageMax != null && (t < n.age || t > n.ageMax)) return `The ${i} is for ${n.age === n.ageMax ? n.age + "-year-olds" : n.age + " to " + n.ageMax + "-year-olds"} only. ${a.name} is ${t}.`;
+  if (n.age != null && n.ageMax == null && t < n.age) return `The ${i} is for ${n.age}-year-olds and up. ${a.name} is ${t}.`;
+  if (n.age == null && t < 3) return `The ${i} is for 3-year-olds and up. ${a.name} is ${t}.`;
+  if (n.fillies && !/Filly|Mare/.test(a.sex)) return `The ${i} is for fillies and mares only.`;
+  if (n.restrict && a.sb !== n.restrict) return `The ${i} is restricted to ${n.restrict}-breds.`;
+  if (n.jumps && !a.jumper) return `${a.name} has not been schooled over jumps.`;
+  if (n.jumps) return `${a.name} is too young for a jumps race.`;
+  if (n.circuit === "JPN") { let s = n.name.match(/^(\d) Win Class/); if (s && r !== +s[1]) return `The ${n.name} is for horses with exactly ${s[1]} win${s[1] === "1" ? "" : "s"}. ${a.name} has ${r}.`; if (n.name === "Open Class" && !H$(a, n)) return `The Open Class is for horses with four wins or a Listed or Group win. ${a.name} has ${r}.`; }
+  if (n.newcomer && (a.record.length > 0 || (a.bgStarts || 0) > 0)) return `This race is for horses that have never run. ${a.name} has.`;
+  if (n.maiden && r > 0) return `This race is for horses that have never won. ${a.name} has.`;
+  if (!n.maiden && n.grade === "ALW" && r > 3) return `${a.name} has won too many races for an allowance.`;
+  if (n.ratingMax != null || n.ratingMin != null) return `${a.name}'s rating does not fit this race${n.ratingMax != null ? ` (top rating ${n.ratingMax})` : ""}${n.ratingMin != null ? ` (lowest rating ${n.ratingMin})` : ""}.`;
+  if (t < 4) return `Three-year-olds are not allowed in the ${i}.`;
+  return "Not eligible for this race.";
+}
+// how much of an outsider was this runner: 0 = favourite, 1 = rank outsider
+function nkOutsider(e, a) {
+  try { let n = e.runners.map((r) => r.odds).filter((r) => r > 0).sort((r, o) => r - o), t = n.findIndex((r) => r >= a.odds); return n.length > 1 && t >= 0 ? t / (n.length - 1) : 0; } catch (n) { return 0; }
+}
+function nkOutsiderFor(e, a, n) {
+  try { let t = e.races.find((i) => i.name === n || nkRace(i.name) === nkRace(n || "")), r = t && e.results[t.id], o = r?.runners.find((i) => i.horseId === a); return o ? nkOutsider(r, o) : 0; } catch (t) { return 0; }
+}
 // ============ cheat buttons, wherever the thing they act on is shown ============
 function nkCheatRow({ st: e, kinds: a, id: n, sale: t, commit: r, seen: o }) {
   if (!e.settings.cheats) return null;
@@ -28092,6 +28174,7 @@ function n5(e, a, n) {
     u = (o4.test(a.race.name) || !!s1(a.race)) && r && !!(o || i),
     m = vn(e).some((T) => T.kind === "promise" && t.some((D) => D.horseId === T.horseId)) || (oa(e).plots || []).some((T) => T.kind === "promise" && T.closedWeek === es(e) && t.some((D) => D.horseId === T.horseId)),
     h = (oa(e).infamy || 0) < 40 && r && !!o;
+  if (c && !o && !i && !m && !e.nkIvQ) return;
   if (!c && !u && !m && !h) return;
   if ((oa(e).lastInterview ?? -99) > es(e) - 1 && !c) return;
   let y = o || i || t[0],
@@ -28128,12 +28211,14 @@ function n5(e, a, n) {
   else C = `${w ?? "Your rival"} had the edge again today. Is this rivalry getting to you?`;
   let A = o
     ? [
+        { tone: "quiet", text: "We're delighted. One race at a time." },
         { tone: "humble", text: `All credit to ${v}, ${g} and the whole team. I just pay the bills.` },
         { tone: "brash", text: `${y.name} is the best horse in the country and today proved it.${N ? ` ${N} can have second place.` : ""}` },
         { tone: "emotional", text: "I can't speak... I've dreamt of a day like this since I was a child." },
         ...(G ? [{ tone: "promise", text: `Next stop the ${G}, and we're going there to win it.` }] : []),
       ]
     : [
+        { tone: "quiet", text: "No excuses. We'll go home and think." },
         { tone: "humble", text: "The winner was better on the day. We'll learn from it." },
         { tone: "excuse", text: `The ${a.going.toLowerCase()} ground and the trip were all wrong for ${/Filly|Mare/.test(f?.sex || "") ? "her" : "him"}. Forget this one.` },
         { tone: "blame", text: `I'm not happy with the ride. We'll be having words with ${g}.` },
@@ -28172,10 +28257,12 @@ function t5(e, a, n, t) {
   let r = oa(e).pendingInterview;
   if (!r) return "";
   if (((oa(e).pendingInterview = void 0), (a = a.trim().slice(0, 280)), !a)) return 'You walk past the cameras without a word. "No comment," the headline reads.';
-  let o = l1(a),
+  let o = e._nkTone ? [e._nkTone] : l1(a),
     i = e.horses[r.horseId],
     s = r.ctx,
-    l = [],
+    l = [];
+  e._nkTone = void 0;
+  let nkU0,
     c = (b) => {
       oa(e).infamy = Math.min(1000, Math.max(0, (oa(e).infamy || 0) + b));
     },
@@ -28197,15 +28284,16 @@ function t5(e, a, n, t) {
     if ((u(-3), h(2), t.shame(-0.01), l.push("Gracious words go down well."), v && f)) (t.loyal(f.id, 6), l.push(`${s.jock} appreciates the credit.`));
     if (S && g) (t.loyal(g.id, 6), l.push(`${g.name} is touched.`));
   }
-  if (o.includes("brash")) (c(4), u(2), m(5), l.push("A bold headline. Fans love it; rivals pin it to the wall."));
+  if (o.includes("brash")) (c(4), u(2), m(5), i && tn(i, 10), l.push("A bold headline. Fans love it; rivals pin it to the wall. The hype around the horse grows."));
   if (o.includes("emotional")) (m(10), c(2), l.push("The clip goes viral."));
   if (o.includes("blame")) {
-    if ((u(4), h(-4), (v && f) || (!S && f))) (t.loyal(f.id, -15), l.push(`${s.jock} is furious about being hung out to dry.`));
+    if ((u(4), h(-4), (v && f) || (!S && f))) (t.loyal(f.id, -15), i && nkMemo(e, { k: "jocked", pid: f.id, n: f.name, h: i.name, hid: i.id }), l.push(`${s.jock} is furious about being hung out to dry, and will remember it.`));
     else if (g) (t.loyal(g.id, -15), l.push(`${g.name} is furious.`));
   }
-  if (o.includes("excuse")) l.push("The excuses are noted, without much sympathy.");
+  if (o.includes("excuse")) { i && tn(i, -8); let b = oa(e).press; if (b) b.trust = R(b.trust - 2, 0, 100); l.push("The run is written off and the hype cools, but the press trust you a little less."); }
+  if (o.includes("quiet")) (i && tn(i, -6), l.push("Nothing to print. The hype cools, which means less pressure next time."));
   if (o.includes("taunt") && s.nemOwner) (t.notice(s.nemOwner, 20), c(4), u(5), l.push(`${s.rivalOwner ?? "Your rival"} will not forget that.`));
-  if (o.includes("defiant")) (c(2), m(4), l.push("Defiant. The press like a fighter."));
+  if (o.includes("defiant")) (c(2), m(4), i && tn(i, 5), l.push("Defiant. The press like a fighter, and the hype holds."));
   if (o.includes("promise") && i) {
     let b = (G) => !i || ((!G.fillies || /Filly|Mare/.test(i.sex)) && !(G.age != null && e.year - i.born < G.age) && !(G.ageMax != null && e.year - i.born > G.ageMax)),
       k =
@@ -29171,7 +29259,7 @@ function Wo(e, a, n, t = !0, r = !1) {
   if (i.cancelled) return `Called off: ${i.cancelled}.`;
   if (o.regime === "spell") return `${o.name} is out at grass on a spell. Bring ${/Filly|Mare/.test(o?.sex || "") ? "her" : "him"} back into training first.`;
   if ((e.avoid || []).includes(i.id)) return "You promised to stay out of this race.";
-  if (!Wr(o, i, e)) return "Not eligible for this race.";
+  if (!Wr(o, i, e)) return nkWhyNot(e, o, i);
   let s = Xn(e, o, i);
   if (!s.ok) return s.why || "Not allowed.";
   if (i.claimPrice && o.jail > i.week + e.year * 52 && i.claimPrice < o.claimedFor * 1.25) return `${o.name} is in claiming jail: for 30 days after a claim ${/Filly|Mare/.test(o?.sex || "") ? "she" : "he"} must run for at least ${L(o.claimedFor * 1.25)}.`;
@@ -32668,7 +32756,7 @@ function k6({ onStart: e }) {
     className: "title",
     children: [
       d("h1", { children: "\uD83C\uDFC7 Racing Dynasty" }),
-      p("p", { className: "muted", children: ["v0.8 · build ", "01Jan-nk14"] }),
+      p("p", { className: "muted", children: ["v0.8 · build ", "02Jan-nk15"] }),
       Array.from({ length: B0 }, (c, u) => u + 1).map((c) => {
         let u = _l(c);
         return p(
@@ -38082,36 +38170,12 @@ function wO({ st: e, commit: a }) {
       children: [
         p("div", { className: "muted small", children: ["\uD83C\uDFA4 ", n.reporter, " · after the ", n.race] }),
         d("p", { children: p("b", { children: ['"', n.question, '"'] }) }),
-        d("div", { className: "small muted", children: "Suggested answers (tap to use, then edit if you like):" }),
-        n.suggestions.map((s, l) =>
-          p(
-            "button",
-            {
-              className: "ghost small",
-              style: { display: "block", width: "100%", textAlign: "left", margin: "3px 0", padding: "6px 10px", whiteSpace: "normal", fontSize: ".85rem" },
-              onClick: () => r(s.text),
-              children: [p("b", { children: [s.tone, ":"] }), " ", s.text],
-            },
-            l,
-          ),
-        ),
-        d("textarea", {
-          value: t,
-          onChange: (s) => r(s.target.value),
-          rows: 3,
-          maxLength: 280,
-          placeholder: "Or say it in your own words…",
-          style: { width: "100%", boxSizing: "border-box", marginTop: 6, font: "inherit", padding: 8, borderRadius: 10 },
+        d("div", { className: "small muted", children: "Choose how to play it. Each answer says what it does." }),
+        n.suggestions.map((s, l) => {
+          let c = { quiet: ["Say little", "Hype cools: less pressure and better odds next time."], humble: n.ctx?.won ? ["Give the credit", "Jockey and trainer loyalty up, yard morale up."] : ["Take it on the chin", "Yard morale up, notoriety down."], brash: ["Talk the horse up", "Fame and fans up. Hype rises: more pressure and shorter odds next time."], emotional: ["Speak from the heart", "Fans up a lot, fame up a little."], promise: ["Name the next target", `Commits you to win the ${n.ctx?.next || "next big race"}. Kept: fame up. Broken: fame and credibility down.`], excuse: ["Blame the conditions", "Hype cools, but the press trust you a little less."], blame: ["Blame the ride", "The jockey's loyalty drops sharply and the yard's morale dips. He may refuse your rides later."], defiant: ["Promise to come back", "Fame and fans up a little, hype holds."] }[s.tone] || [s.tone, ""];
+          return p("button", { className: "ghost small", style: { display: "block", width: "100%", textAlign: "left", margin: "4px 0", padding: "8px 10px", whiteSpace: "normal", fontSize: ".85rem", borderRadius: 12 }, onClick: () => { ((e._nkTone = s.tone), i(s.text)); }, children: [d("b", { children: c[0] }), p("div", { children: ['"', s.text, '"'] }), d("div", { className: "muted", children: c[1] })] }, l);
         }),
-        o.length > 0 && p("div", { className: "small muted", children: ["Comes across as: ", o.join(", ")] }),
-        p("div", {
-          className: "row end",
-          style: { position: "sticky", bottom: -12, background: "var(--card)", paddingTop: 6 },
-          children: [
-            d("button", { className: "ghost", onClick: () => i(""), children: "No comment" }),
-            d("button", { className: "primary", disabled: !t.trim(), onClick: () => i(t), children: "\uD83C\uDFA4 Give answer" }),
-          ],
-        }),
+        p("div", { className: "row end", children: [d("button", { className: "ghost", onClick: () => i(""), children: "Walk past (no effect)" })] }),
       ],
     }),
   });
