@@ -9058,15 +9058,33 @@ var M = {
       culture: ["gb", "ie"],
       g1Base: 630000,
       tracks: [
-        { c: "Newmarket", months: [4, 5, 6, 7, 8, 9, 10], turf: 1 },
-        { c: "Ascot", months: [5, 6, 7, 9, 10], turf: 1 },
-        { c: "York", months: [5, 6, 7, 8, 10], turf: 1 },
-        { c: "Goodwood", months: [5, 6, 7, 8, 9], turf: 1 },
-        { c: "Curragh", months: [4, 5, 6, 7, 8, 9, 10], turf: 1 },
-        { c: "Leopardstown", months: [3, 4, 5, 6, 7, 8, 9, 10], turf: 1 },
-        { c: "Kempton (AW)", months: [1, 2, 3, 4, 9, 10, 11, 12], turf: 0, aw: !0 },
-        { c: "Lingfield (AW)", months: [1, 2, 3, 11, 12], turf: 0, aw: !0 },
-        { c: "Dundalk (AW)", months: [1, 2, 3, 10, 11, 12], turf: 0, aw: !0 },
+        { c: "Newmarket", months: [4, 5, 6, 7, 8, 9, 10], turf: 1, w: 10 },
+        { c: "Ascot", months: [5, 6, 7, 9, 10], turf: 1, w: 6 },
+        { c: "York", months: [5, 6, 7, 8, 10], turf: 1, w: 5 },
+        { c: "Goodwood", months: [5, 6, 7, 8, 9], turf: 1, w: 5 },
+        { c: "Doncaster", months: [3, 4, 5, 6, 7, 8, 9, 10, 11], turf: 1, w: 6 },
+        { c: "Newbury", months: [4, 5, 6, 7, 8, 9, 10], turf: 1, w: 5 },
+        { c: "Sandown", months: [4, 5, 6, 7, 8, 9], turf: 1, w: 5 },
+        { c: "Haydock", months: [4, 5, 6, 7, 8, 9, 10], turf: 1, w: 6 },
+        { c: "Epsom", months: [4, 6, 7, 8, 9], turf: 1, w: 3 },
+        { c: "Chester", months: [5, 6, 7, 8, 9], turf: 1, w: 4 },
+        { c: "Kempton (AW)", months: [1, 2, 3, 4, 9, 10, 11, 12], turf: 0, aw: !0, w: 12 },
+        { c: "Lingfield (AW)", months: [1, 2, 3, 11, 12], turf: 0, aw: !0, w: 10 },
+        { c: "Curragh", months: [3, 4, 5, 6, 7, 8, 9, 10], turf: 1, ie: !0, w: 23 },
+        { c: "Leopardstown", months: [3, 4, 5, 6, 7, 8, 9, 10], turf: 1, ie: !0, w: 12 },
+        { c: "Cork", months: [4, 5, 6, 7, 8, 9, 10], turf: 1, ie: !0, w: 10 },
+        { c: "Naas", months: [3, 4, 5, 6, 7, 8, 9, 10, 11], turf: 1, ie: !0, w: 10 },
+        { c: "Gowran Park", months: [4, 5, 6, 7, 8, 9, 10], turf: 1, ie: !0, w: 9 },
+        { c: "Navan", months: [4, 5, 6, 9, 10], turf: 1, ie: !0, w: 8 },
+        { c: "Tipperary", months: [4, 5, 6, 7, 8, 10], turf: 1, ie: !0, w: 6 },
+        { c: "Killarney", months: [5, 7, 8], turf: 1, ie: !0, w: 6 },
+        { c: "Galway", months: [7, 8, 9], turf: 1, ie: !0, w: 5 },
+        { c: "Limerick", months: [4, 6, 7, 10], turf: 1, ie: !0, w: 5 },
+        { c: "Fairyhouse", months: [6, 7, 9], turf: 1, ie: !0, w: 5 },
+        { c: "Roscommon", months: [5, 6, 7, 8], turf: 1, ie: !0, w: 5 },
+        { c: "Down Royal", months: [5, 6, 7, 9], turf: 1, ie: !0, w: 4 },
+        { c: "Listowel", months: [6, 9], turf: 1, ie: !0, w: 4 },
+        { c: "Dundalk (AW)", months: [1, 2, 3, 4, 9, 10, 11, 12], turf: 0, aw: !0, ie: !0, w: 43 },
       ],
       classes: [
         { g: "MSW", name: "Maiden Stakes", purse: 12000, maiden: !0 },
@@ -19054,6 +19072,34 @@ function nkBreedApply(e, a, n, t) {
   }
   return a;
 }
+// two courses race each week, drawn by how many fixtures they hold; Britain and Ireland get one each
+function nkDraw(e, a, n) {
+  let t = e.slice(),
+    r = [];
+  while (r.length < n && t.length) {
+    let o = a.weighted(t, t.map((i) => i.w || 1));
+    r.push(o);
+    t.splice(t.indexOf(o), 1);
+  }
+  return r;
+}
+function nkWeekTracks(e, a, n) {
+  if (e === "GBIRE") return [...nkDraw(a.filter((t) => !t.ie), n, 1), ...nkDraw(a.filter((t) => t.ie), n, 1)];
+  return a.length <= 2 ? a : a.some((t) => t.w) ? nkDraw(a, n, 2) : a.slice(0, 2);
+}
+// Ireland's flat programme (HRI Factbook): about half handicaps, over a quarter maidens, the rest conditions races
+var nkIreCls = [
+  { g: "MSW", name: "Maiden", purse: 13000, maiden: !0 },
+  { g: "CLM", name: "Handicap (45-65)", purse: 9000 },
+  { g: "ALW", name: "Handicap (50-80)", purse: 14000 },
+  { g: "ALW", name: "Premier Handicap", purse: 45000 },
+  { g: "Stakes", name: "Conditions Race", purse: 20000 },
+];
+function nkIreMix(e, a) {
+  let n = [nkIreCls[0], nkIreCls[0], nkIreCls[1], nkIreCls[1], nkIreCls[2], nkIreCls[4]];
+  if (a.chance(0.5)) n.push(nkIreCls[3]);
+  return [...n, ...e.filter((t) => t.g === "Listed")];
+}
 // JRA's real programme: about a third maidens, a third one-win class, and few races higher up
 function nkJpnMix(e, a) {
   let n = [];
@@ -19084,6 +19130,9 @@ var nkTrackData = {
   "Lone Star Park": [283, "L", 0, 0, 1, -1, 0, ""], "Kentucky Downs": [400, "L", 1, 2, 1, 0, 0, ""], Woodbine: [440, "L", 0, 0, 0, 0, 0, ""], "Monmouth Park": [302, "L", 0, 0, 1, 0, 0, ""],
   Parx: [300, "L", 0, 0, 1, 0, 0, "d"], "Tampa Bay Downs": [320, "L", 0, 0, 1, 0, 0, "d"], "Los Alamitos": [420, "L", 0, 0, 1, -1, 0, ""],
   // Britain and Ireland: every course different, softer ground
+  Cork: [700, "R", 0, 0, 0, 0.5, 1207, ""], "Gowran Park": [600, "R", 1, 1, 0, 1, 0, ""], Navan: [700, "L", 2, 1, 0, 1, 1207, ""], Galway: [400, "R", 2, 2, 2, 0.5, 0, ""],
+  Tipperary: [500, "L", 0, 0, 1, 0.5, 1006, ""], Limerick: [600, "R", 1, 1, 0, 1.5, 0, ""], Fairyhouse: [600, "R", 1, 0, 0, 1, 0, ""], "Down Royal": [700, "R", 0, 1, 0, 0.5, 0, ""],
+  Killarney: [500, "L", 0, 0, 2, 0.5, 0, ""], Roscommon: [500, "R", 1, 0, 2, 1, 0, ""], Listowel: [400, "L", 0, 0, 2, 1.5, 0, ""],
   Ascot: [500, "R", 1, 1, 1, 0.5, 1600, ""], Curragh: [600, "R", 1, 0, 0, 1, 1200, ""], Leopardstown: [400, "L", 1, 0, 0, 0.5, 0, ""], Newmarket: [2000, "R", 1, 1, 0, 0, 2000, ""],
   York: [900, "L", 0, 0, 0, 0.5, 1200, ""], Goodwood: [800, "R", 0, 2, 2, -0.5, 1200, "x"], Epsom: [700, "L", 1, 2, 2, 0, 1000, "x"], Haydock: [900, "L", 0, 0, 0, 1.5, 1200, ""],
   Doncaster: [900, "L", 0, 0, 0, 0.5, 1600, ""], Sandown: [800, "R", 2, 0, 1, 0.5, 1000, ""], Newbury: [1000, "L", 0, 0, 0, 0.5, 1600, ""],
@@ -19124,7 +19173,7 @@ Object.assign(nkTrackData, {
 for (let [nkA, nkB] of [["Köln", "Cologne"], ["München", "Munich"], ["Capannelle", "Capannelle (Rome)"], ["San Siro", "San Siro (Milan)"], ["Gulfstream", "Gulfstream Park"], ["Oaklawn", "Oaklawn Park"], ["Belmont", "Belmont Park"], ["Monmouth", "Monmouth Park"], ["Churchill", "Churchill Downs"]]) nkTrackData[nkA] = nkTrackData[nkB];
 // inner ovals: a shorter run-in at some distances
 var nkInner = { Hanshin: [357, [1200, 1400, 2000, 2200, 3000]], Kyoto: [328, [1200, 2000]], Niigata: [359, [1200, 1400, 2200, 2400]] };
-function nkTrackP(e) { let a = nkTrackData[e.course]; return !a || e.jumps ? null : { st: e.surface === "dirt" && a[8] ? a[8] : e.surface !== "dirt" && nkInner[e.course]?.[1].includes(e.dist) ? nkInner[e.course][0] : a[0], dir: a[1], hill: a[2], und: a[3], turn: a[4], go: a[5], sc: a[6], deep: a[7].includes("d") && e.surface === "dirt", down: a[7].includes("x"), straight: a[6] > 0 && e.dist <= a[6] && e.surface !== "dirt" }; }
+function nkTrackP(e) { let a = nkTrackData[e.course]; return !a || e.jumps ? null : { st: e.surface === "dirt" && a[8] ? a[8] : e.surface !== "dirt" && nkInner[e.course]?.[1].includes(e.dist) ? nkInner[e.course][0] : a[0], dir: a[1], hill: a[2], und: a[3], turn: a[4], go: a[5], sc: a[6], deep: a[7].includes("d") && e.surface === "dirt", down: a[7].includes("x"), straight: a[6] > 0 && e.dist <= a[6] + 12 && e.surface !== "dirt" }; }
 // the old tag letters, still used by the draw rules
 function nkTrackOf(e) { let a = nkTrackP(e); return a ? (a.turn === 2 ? "T" : "") + (a.st >= 500 ? "L" : "") + (a.hill ? "H" : "") + (a.und ? "U" : "") + (a.deep ? "D" : "") + (a.turn === 0 ? "G" : "") : ""; }
 function nkTrackText(e) {
@@ -23229,9 +23278,9 @@ function sD(e, a, n, t) {
   for (let s = 0; s < 52; s++) {
     let l = be(a, s).m;
     if (r.season && !r.season.includes(l)) continue;
-    let c = r.tracks.filter((u) => u.months.includes(l)).slice(0, 2);
+    let c = nkWeekTracks(e, r.tracks.filter((u) => u.months.includes(l)), n);
     for (let u of c)
-      for (let m of e === "JPN" ? nkJpnMix(r.classes, n) : r.classes) {
+      for (let m of e === "JPN" ? nkJpnMix(r.classes, n) : u.ie ? nkIreMix(r.classes, n) : r.classes) {
         if (m.a === 2 && !nk2yo(e, l)) continue;
         if (e === "JPN" && m.name === "Maiden Race" && l >= 10 && !nk2yo(e, l)) continue;
         if (m.g === "Listed" && n.chance(0.6)) continue;
@@ -23245,13 +23294,13 @@ function sD(e, a, n, t) {
           name: m.name,
           grade: m.g,
           course: u.c,
-          dist: h ? n.pick([1000, 1200, 1400]) : n.pick([1200, 1400, 1600, 1800, 2000, 2200, 2400]),
+          dist: e === "GBIRE" ? (h ? n.pick([1006, 1207, 1408]) : n.weighted([1006, 1207, 1408, 1609, 2012, 2414, 2816, 3218], [12, 16, 16, 18, 16, 12, 6, 4])) : h ? n.pick([1000, 1200, 1400]) : n.pick([1200, 1400, 1600, 1800, 2000, 2200, 2400]),
           surface: f ? "turf" : "dirt",
           age: y,
           ageMax: y === 2 ? 2 : y === 3 ? 3 : null,
           fillies: n.chance(0.3),
           purse: Math.round(m.purse * ($r[e]?.purseMult ?? 1)),
-          maxField: 14,
+          maxField: u.ie ? 16 : 14,
           maiden: !!m.maiden,
           newcomer: m.a === 2 && /Newcomer/.test(m.name) ? !0 : void 0,
           circuit: e,
@@ -33059,7 +33108,7 @@ function k6({ onStart: e }) {
     className: "title",
     children: [
       d("h1", { children: "\uD83C\uDFC7 Racing Dynasty" }),
-      p("p", { className: "muted", children: ["v0.8 · build ", "03Jan-nk21"] }),
+      p("p", { className: "muted", children: ["v0.8 · build ", "03Jan-nk22"] }),
       Array.from({ length: B0 }, (c, u) => u + 1).map((c) => {
         let u = _l(c);
         return p(
