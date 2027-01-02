@@ -9660,14 +9660,14 @@ var M = {
       [4, 23, "Haneda Hai", "Oi", "dirt", 1800, "3", 400000],
       [6, 4, "Tokyo Derby", "Oi", "dirt", 2000, "3", 700000],
       [10, 1, "Japan Dirt Classic", "Oi", "dirt", 2000, "3", 500000],
-      [2, 22, "February Stakes", "Tokyo", "dirt", 1600, "", 800000],
-      [3, 29, "Takamatsunomiya Kinen", "Chukyo", "turf", 1200, ""],
-      [4, 5, "Osaka Hai", "Hanshin", "turf", 2000, "", 3000000],
+      [2, 22, "February Stakes", "Tokyo", "dirt", 1600, "4+", 800000],
+      [3, 29, "Takamatsunomiya Kinen", "Chukyo", "turf", 1200, "4+"],
+      [4, 5, "Osaka Hai", "Hanshin", "turf", 2000, "4+", 3000000],
       [4, 12, "Oka Sho", "Hanshin", "turf", 1600, "3F"],
       [4, 19, "Satsuki Sho", "Nakayama", "turf", 2000, "3C", 1700000],
-      [5, 3, "Tenno Sho (Spring)", "Kyoto", "turf", 3200, "", 3000000],
+      [5, 3, "Tenno Sho (Spring)", "Kyoto", "turf", 3200, "4+", 3000000],
       [5, 10, "NHK Mile Cup", "Tokyo", "turf", 1600, "3"],
-      [5, 17, "Victoria Mile", "Tokyo", "turf", 1600, "F&M"],
+      [5, 17, "Victoria Mile", "Tokyo", "turf", 1600, "4+F"],
       [5, 24, "Yushun Himba", "Tokyo", "turf", 2400, "3F", 1500000],
       [5, 31, "Tokyo Yushun", "Tokyo", "turf", 2400, "3C", 2000000],
       [6, 7, "Yasuda Kinen", "Tokyo", "turf", 1600, "", 1800000, !0],
@@ -9928,6 +9928,8 @@ function Xn(e, a, n) {
   if (ou(e, r)) return { abroad: r !== t, ok: !1, why: "You are banned from racing in this country after your retreat.", cost: 0, lead: 0 };
   if (a.sex === "Gelding" && (r === "GBIRE" || r === "FR") && wx.test(n.name) && n.grade === "G1")
     return { abroad: r !== t, ok: !1, why: "Geldings are barred from this race (European classic rules).", cost: 0, lead: 0 };
+  if (a.sex === "Gelding" && r === "JPN" && n.grade === "G1" && /^(Satsuki Sho|Tokyo Yushun|Kikuka Sho|NHK Mile Cup|Asahi Hai Futurity|Hopeful Stakes)$/.test(nkRace(n.name)))
+    return { abroad: r !== t, ok: !1, why: "Geldings are barred from this race (JRA rules for the classics and the two-year-old championships).", cost: 0, lead: 0 };
   if (r === "JPN" && e.people[a.trainer]?.sub === "NAR" && n.surface === "turf" && !["G1", "G2", "G3"].includes(n.grade))
     return { abroad: !1, ok: !1, why: "NAR-trained horses may only run in JRA graded races or on dirt.", cost: 0, lead: 0 };
   if (r === t || (t === "GULF" && r === "GBIRE")) return { abroad: !1, ok: !0, cost: 0, lead: 0 };
@@ -19052,6 +19054,16 @@ function nkBreedApply(e, a, n, t) {
   }
   return a;
 }
+// JRA's real programme: about a third maidens, a third one-win class, and few races higher up
+function nkJpnMix(e, a) {
+  let n = [];
+  for (let t of e) {
+    let r = { "Newcomer Race": 0.6, "Maiden Race": 1.7, "1 Win Class": 1.6, "2 Win Class": 0.75, "3 Win Class": 0.33, "Open Class": 0.2 }[t.name] ?? 1;
+    for (let o = 0; o < Math.floor(r); o++) n.push(t);
+    if (a.chance(r - Math.floor(r))) n.push(t);
+  }
+  return n;
+}
 // first month of two-year-old racing, and the month ages change (1 = January in the north, 8 = August in the south)
 var nk2yoStart = { USA: 4, GBIRE: 4, FR: 4, JPN: 6, GER: 5, ITA: 5, GULF: 11, AUS: 10, SAF: 11, ARG: 1, BRA: 2 };
 function nk2yo(e, a, n = 0) {
@@ -19083,9 +19095,9 @@ var nkTrackData = {
   "Baden-Baden": [500, "L", 0, 1, 1, 0.5, 0, ""], Hoppegarten: [600, "R", 0, 0, 0, 0, 0, ""], Cologne: [500, "R", 0, 0, 1, 0.5, 0, ""], Munich: [500, "L", 0, 0, 1, 0.5, 0, ""], Hamburg: [500, "R", 0, 0, 2, 1.5, 0, ""],
   "Capannelle (Rome)": [800, "R", 0, 0, 0, 0, 0, ""], "San Siro (Milan)": [800, "R", 0, 0, 0, 0.5, 0, ""],
   // Japan: fast, engineered turf
-  Tokyo: [525, "L", 1, 0, 0, -1.5, 0, ""], Nakayama: [310, "R", 2, 1, 2, -1, 0, ""], Kyoto: [404, "R", 0, 0, 1, -1.5, 0, "x"], Hanshin: [473, "R", 1, 0, 1, -1, 0, ""],
-  Chukyo: [412, "L", 1, 0, 1, -1, 0, ""], Kokura: [293, "R", 0, 0, 2, -1, 0, ""], Sapporo: [266, "R", 0, 0, 0, 0, 0, ""], Hakodate: [262, "R", 0, 0, 1, 0.5, 0, ""],
-  Fukushima: [292, "R", 0, 1, 2, -0.5, 0, ""], Niigata: [659, "L", 0, 0, 0, -1.5, 1000, ""],
+  Tokyo: [530, "L", 1, 0, 0, -1.5, 0, "", 502], Nakayama: [310, "R", 2, 1, 2, -1, 0, "", 308], Kyoto: [404, "R", 0, 0, 1, -1.5, 0, "x", 329], Hanshin: [474, "R", 1, 0, 0, -1, 0, "", 353],
+  Chukyo: [413, "L", 1, 0, 1, -1, 0, "", 411], Kokura: [293, "R", 0, 0, 2, -1, 0, "", 291], Sapporo: [266, "R", 0, 0, 0, 0, 0, "", 264], Hakodate: [262, "R", 0, 0, 1, 0.5, 0, "", 260],
+  Fukushima: [292, "R", 0, 1, 2, -0.5, 0, "", 296], Niigata: [659, "L", 0, 0, 0, -1.5, 1000, "", 354],
   // Japan: NAR dirt
   Oi: [386, "R", 0, 0, 1, 0, 0, "d"], Kawasaki: [300, "L", 0, 0, 2, 0, 0, "d"], Funabashi: [308, "L", 0, 0, 1, 0, 0, "d"], Urawa: [220, "L", 0, 0, 2, 0, 0, "d"], Morioka: [300, "L", 1, 1, 1, 0, 0, "d"],
   Mombetsu: [330, "R", 0, 0, 1, 0, 0, "d"], Sonoda: [213, "R", 0, 0, 2, 0, 0, "d"], Nagoya: [240, "R", 0, 0, 2, 0, 0, "d"], Saga: [200, "R", 0, 0, 2, 0, 0, "d"], Kochi: [200, "R", 0, 0, 2, 0.5, 0, "d"], Kanazawa: [236, "R", 0, 0, 2, 0, 0, "d"],
@@ -19110,7 +19122,9 @@ Object.assign(nkTrackData, {
   "Prairie Meadows": [300, "L", 0, 0, 1, 0, 0, ""], "Horseshoe Indianapolis": [380, "L", 0, 0, 1, 0, 0, ""], Thistledown: [300, "L", 0, 0, 1, 0, 0, ""], Mountaineer: [300, "L", 0, 0, 1, 0, 0, ""], Remington: [300, "L", 0, 0, 1, 0, 0, ""],
 });
 for (let [nkA, nkB] of [["Köln", "Cologne"], ["München", "Munich"], ["Capannelle", "Capannelle (Rome)"], ["San Siro", "San Siro (Milan)"], ["Gulfstream", "Gulfstream Park"], ["Oaklawn", "Oaklawn Park"], ["Belmont", "Belmont Park"], ["Monmouth", "Monmouth Park"], ["Churchill", "Churchill Downs"]]) nkTrackData[nkA] = nkTrackData[nkB];
-function nkTrackP(e) { let a = nkTrackData[e.course]; return !a || e.jumps ? null : { st: a[0], dir: a[1], hill: a[2], und: a[3], turn: a[4], go: a[5], sc: a[6], deep: a[7].includes("d") && e.surface === "dirt", down: a[7].includes("x"), straight: a[6] > 0 && e.dist <= a[6] && e.surface !== "dirt" }; }
+// inner ovals: a shorter run-in at some distances
+var nkInner = { Hanshin: [357, [1200, 1400, 2000, 2200, 3000]], Kyoto: [328, [1200, 2000]], Niigata: [359, [1200, 1400, 2200, 2400]] };
+function nkTrackP(e) { let a = nkTrackData[e.course]; return !a || e.jumps ? null : { st: e.surface === "dirt" && a[8] ? a[8] : e.surface !== "dirt" && nkInner[e.course]?.[1].includes(e.dist) ? nkInner[e.course][0] : a[0], dir: a[1], hill: a[2], und: a[3], turn: a[4], go: a[5], sc: a[6], deep: a[7].includes("d") && e.surface === "dirt", down: a[7].includes("x"), straight: a[6] > 0 && e.dist <= a[6] && e.surface !== "dirt" }; }
 // the old tag letters, still used by the draw rules
 function nkTrackOf(e) { let a = nkTrackP(e); return a ? (a.turn === 2 ? "T" : "") + (a.st >= 500 ? "L" : "") + (a.hill ? "H" : "") + (a.und ? "U" : "") + (a.deep ? "D" : "") + (a.turn === 0 ? "G" : "") : ""; }
 function nkTrackText(e) {
@@ -23149,6 +23163,7 @@ function yb(e) {
     n = /F/.test(e),
     t = /C$/.test(e);
   if (e === "F&M") return { age: null, ageMax: null, fillies: !0, colts: !1 };
+  if (a && /\+/.test(e)) return { age: a, ageMax: null, fillies: n, colts: !1 };
   if (a) return { age: a, ageMax: a, fillies: n, colts: t };
   return { age: null, ageMax: null, fillies: n, colts: t };
 }
@@ -23216,7 +23231,7 @@ function sD(e, a, n, t) {
     if (r.season && !r.season.includes(l)) continue;
     let c = r.tracks.filter((u) => u.months.includes(l)).slice(0, 2);
     for (let u of c)
-      for (let m of r.classes) {
+      for (let m of e === "JPN" ? nkJpnMix(r.classes, n) : r.classes) {
         if (m.a === 2 && !nk2yo(e, l)) continue;
         if (e === "JPN" && m.name === "Maiden Race" && l >= 10 && !nk2yo(e, l)) continue;
         if (m.g === "Listed" && n.chance(0.6)) continue;
@@ -33044,7 +33059,7 @@ function k6({ onStart: e }) {
     className: "title",
     children: [
       d("h1", { children: "\uD83C\uDFC7 Racing Dynasty" }),
-      p("p", { className: "muted", children: ["v0.8 · build ", "03Jan-nk20"] }),
+      p("p", { className: "muted", children: ["v0.8 · build ", "03Jan-nk21"] }),
       Array.from({ length: B0 }, (c, u) => u + 1).map((c) => {
         let u = _l(c);
         return p(
